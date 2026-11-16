@@ -1,6 +1,24 @@
 import { useState, type FormEvent } from 'react';
-import { ArrowLeft, Check, CheckCircle2, Copy } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Check,
+  CheckCircle2,
+  Copy,
+  ExternalLink,
+  Loader2,
+  Mail,
+} from 'lucide-react';
 import { usePortal } from '../../context/PortalContext';
+import {
+  OWNER_EMAIL,
+  TICKET_LIMITS,
+  buildGmailComposeUrl,
+  buildMailtoUrl,
+  buildOutlookComposeUrl,
+  type DataRequest,
+  type DataRequestType,
+} from '../../lib/siteContent';
 import { BrandLogo } from './BrandLogo';
 
 const RETENTION_SCHEDULE = [
@@ -31,30 +49,76 @@ const RETENTION_SCHEDULE = [
 ];
 
 export function DataGovernanceView() {
-  const { siteContent, isAuthorizedOwner, notify } = usePortal();
+  const { siteContent, isAuthorizedOwner, submitDataRequest, notify } = usePortal();
   const [email, setEmail] = useState('');
   const [appName, setAppName] = useState(siteContent.flagshipName);
-  const [requestType, setRequestType] = useState<'delete' | 'export'>('delete');
+  const [requestType, setRequestType] = useState<DataRequestType>('delete');
   const [details, setDetails] = useState('');
-  const [receiptId, setReceiptId] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submittedRequest, setSubmittedRequest] = useState<DataRequest | null>(null);
+  const [copiedUrl, setCopiedUrl] = useState(false);
+  const [copiedPayload, setCopiedPayload] = useState(false);
 
   const handleCopyDirectUrl = async () => {
     const url = `${window.location.origin}${window.location.pathname}#data-deletion`;
     try {
       await navigator.clipboard.writeText(url);
-      setCopied(true);
+      setCopiedUrl(true);
       notify('success', 'Copied direct Data Deletion URL.');
-      setTimeout(() => setCopied(false), 1600);
+      setTimeout(() => setCopiedUrl(false), 1600);
     } catch {
       notify('error', 'Clipboard unavailable.');
     }
   };
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
-    const id = `QL-${Date.now().toString(36).toUpperCase()}`;
-    setReceiptId(id);
+    setSubmitError(null);
+    setIsSubmitting(true);
+    try {
+      const created = await submitDataRequest({
+        requestType,
+        appName,
+        email,
+        details,
+      });
+      setSubmittedRequest(created);
+      setEmail('');
+      setDetails('');
+    } catch {
+      const msg =
+        'Could not log your request right now. Please try again or send via Gmail/Outlook below.';
+      setSubmitError(msg);
+      notify('error', msg);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const reqSubject = submittedRequest
+    ? `[${submittedRequest.requestId}] ${
+        submittedRequest.requestType === 'delete' ? 'Data Deletion' : 'Data Export'
+      } Request - ${submittedRequest.appName}`
+    : '';
+  const reqBody = submittedRequest
+    ? `Reference: ${submittedRequest.requestId}\nRequest Type: ${
+        submittedRequest.requestType === 'delete' ? 'Permanent Data Deletion' : 'Data Portability Export'
+      }\nApplication: ${submittedRequest.appName}\nAccount Email: ${submittedRequest.email}\nDetails: ${
+        submittedRequest.details || 'N/A'
+      }`
+    : '';
+
+  const handleCopyPayload = async () => {
+    if (!submittedRequest) return;
+    try {
+      await navigator.clipboard.writeText(`To: ${OWNER_EMAIL}\nSubject: ${reqSubject}\n\n${reqBody}`);
+      setCopiedPayload(true);
+      notify('success', `Copied request ${submittedRequest.requestId} details.`);
+      setTimeout(() => setCopiedPayload(false), 1600);
+    } catch {
+      notify('error', 'Clipboard unavailable.');
+    }
   };
 
   return (
@@ -75,7 +139,7 @@ export function DataGovernanceView() {
               onClick={handleCopyDirectUrl}
               className="px-3 py-1.5 text-xs font-medium text-[#F8FAFC] bg-[#0F172A] border border-[#1E293B] hover:border-[#334155] rounded-md inline-flex items-center gap-1.5 cursor-pointer"
             >
-              {copied ? (
+              {copiedUrl ? (
                 <>
                   <Check className="w-3.5 h-3.5 text-[#22C55E]" aria-hidden="true" />
                   <span className="text-[#22C55E]">Copied URL</span>
@@ -142,46 +206,106 @@ export function DataGovernanceView() {
             Submit a Data Deletion or Export Request
           </h2>
           <p className="text-sm text-[#94A3B8]">
-            Verified requests are processed within 7 business days. You may also email{' '}
-            <a
-              href="mailto:quklab.studio@gmail.com?subject=Data%20Deletion%20Request"
-              className="text-[#22D3EE] hover:underline"
-            >
-              quklab.studio@gmail.com
-            </a>{' '}
-            directly.
+            Verified requests are logged and processed within 7 business days. You may also contact{' '}
+            <span className="font-mono text-[#22D3EE]">{OWNER_EMAIL}</span> directly.
           </p>
         </div>
 
-        {receiptId ? (
-          <div className="rounded-lg border border-[#22C55E]/40 bg-[#0F172A] p-6 space-y-3">
-            <div className="flex items-center gap-2 text-[#22C55E] font-medium text-sm">
-              <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-              <span>Request Logged · Reference {receiptId}</span>
+        {submittedRequest ? (
+          <div className="rounded-lg border border-[#22C55E]/40 bg-[#0F172A] p-6 space-y-4 max-w-2xl">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-[#22C55E] font-medium text-sm">
+                <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Request Logged · {submittedRequest.requestId}</span>
+              </div>
+              <span className="text-[11px] font-mono text-[#94A3B8]">
+                Saved to Data Governance Queue
+              </span>
             </div>
-            <p className="text-sm text-[#CBD5E1]">
-              Your {requestType === 'delete' ? 'data deletion' : 'data export'} request for{' '}
-              <strong className="text-[#F8FAFC]">{appName}</strong> ({email}) has been prepared.
-              To complete verification via your email client, click below:
-            </p>
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+
+            <div className="rounded-md border border-[#1E293B] bg-[#090D16] p-4 space-y-1.5 text-xs">
+              <div>
+                <span className="text-[#64748B]">Type: </span>
+                <span className="text-[#F8FAFC] font-medium">
+                  {submittedRequest.requestType === 'delete'
+                    ? 'Permanent Data Deletion'
+                    : 'Data Portability Export'}
+                </span>
+              </div>
+              <div>
+                <span className="text-[#64748B]">Application: </span>
+                <span className="text-[#F8FAFC] font-medium">{submittedRequest.appName}</span>
+              </div>
+              <div>
+                <span className="text-[#64748B]">Account Email: </span>
+                <span className="text-[#22D3EE] font-mono">{submittedRequest.email}</span>
+              </div>
+              {submittedRequest.details && (
+                <div className="pt-1.5 border-t border-[#1E293B] text-[#CBD5E1]">
+                  {submittedRequest.details}
+                </div>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <a
-                href={`mailto:quklab.studio@gmail.com?subject=${encodeURIComponent(
-                  `[${receiptId}] ${requestType === 'delete' ? 'Data Deletion' : 'Data Export'} Request - ${appName}`,
-                )}&body=${encodeURIComponent(
-                  `Reference: ${receiptId}\nAccount Email: ${email}\nApplication: ${appName}\nDetails: ${details || 'N/A'}`,
-                )}`}
-                className="px-4 py-2 text-xs font-semibold text-white bg-[#6366F1] hover:bg-[#4F46E5] rounded-md transition-colors"
+                href={buildGmailComposeUrl({ subject: reqSubject, body: reqBody })}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3.5 py-2 text-xs font-semibold text-white bg-[#6366F1] hover:bg-[#4F46E5] rounded-md transition-colors inline-flex items-center gap-1.5"
               >
-                Send Verification Email
+                <Mail className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Open in Gmail</span>
+                <ExternalLink className="w-3 h-3" aria-hidden="true" />
               </a>
+
+              <a
+                href={buildOutlookComposeUrl({ subject: reqSubject, body: reqBody })}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3.5 py-2 text-xs font-semibold text-[#F8FAFC] bg-[#090D16] border border-[#1E293B] hover:border-[#334155] rounded-md transition-colors inline-flex items-center gap-1.5"
+              >
+                <Mail className="w-3.5 h-3.5 text-[#22D3EE]" aria-hidden="true" />
+                <span>Open in Outlook</span>
+                <ExternalLink className="w-3 h-3 text-[#64748B]" aria-hidden="true" />
+              </a>
+
+              <a
+                href={buildMailtoUrl({ subject: reqSubject, body: reqBody })}
+                className="px-3.5 py-2 text-xs font-medium text-[#CBD5E1] bg-[#090D16] border border-[#1E293B] hover:border-[#334155] rounded-md transition-colors"
+              >
+                Default Mail App
+              </a>
+
+              <button
+                type="button"
+                onClick={handleCopyPayload}
+                className="px-3.5 py-2 text-xs font-medium text-[#CBD5E1] bg-[#090D16] border border-[#1E293B] hover:border-[#334155] rounded-md transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                {copiedPayload ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-[#22C55E]" aria-hidden="true" />
+                    <span className="text-[#22C55E]">Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Copy Request</span>
+                  </>
+                )}
+              </button>
+            </div>
+
+            <div className="pt-2 border-t border-[#1E293B] flex justify-end">
               <button
                 type="button"
                 onClick={() => {
-                  setReceiptId(null);
+                  setSubmittedRequest(null);
+                  setEmail('');
                   setDetails('');
+                  setSubmitError(null);
                 }}
-                className="px-3 py-2 text-xs font-medium text-[#CBD5E1] hover:text-white cursor-pointer"
+                className="text-xs font-medium text-[#22D3EE] hover:underline cursor-pointer"
               >
                 Submit Another Request
               </button>
@@ -192,12 +316,19 @@ export function DataGovernanceView() {
             onSubmit={handleSubmit}
             className="rounded-lg border border-[#1E293B] bg-[#0F172A] p-6 space-y-4 max-w-xl"
           >
+            {submitError && (
+              <div className="rounded-md border border-[#EF4444]/40 bg-[#EF4444]/10 p-3 text-xs text-[#FCA5A5] flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 shrink-0 text-[#EF4444] mt-0.5" aria-hidden="true" />
+                <span>{submitError}</span>
+              </div>
+            )}
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <label className="block text-xs font-medium text-[#CBD5E1] space-y-1.5">
                 <span>Request Type</span>
                 <select
                   value={requestType}
-                  onChange={(e) => setRequestType(e.target.value as 'delete' | 'export')}
+                  onChange={(e) => setRequestType(e.target.value as DataRequestType)}
                   className="w-full bg-[#090D16] border border-[#1E293B] focus:border-[#6366F1] rounded-md px-3 py-2 text-sm text-[#F8FAFC] focus:outline-none"
                 >
                   <option value="delete">Permanent Data Deletion</option>
@@ -210,6 +341,7 @@ export function DataGovernanceView() {
                 <input
                   type="text"
                   required
+                  maxLength={TICKET_LIMITS.appName}
                   value={appName}
                   onChange={(e) => setAppName(e.target.value)}
                   className="w-full bg-[#090D16] border border-[#1E293B] focus:border-[#6366F1] rounded-md px-3 py-2 text-sm text-[#F8FAFC] focus:outline-none"
@@ -222,6 +354,7 @@ export function DataGovernanceView() {
               <input
                 type="email"
                 required
+                maxLength={TICKET_LIMITS.email}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
@@ -233,6 +366,7 @@ export function DataGovernanceView() {
               <span>Optional Identifier or Notes</span>
               <textarea
                 rows={3}
+                maxLength={TICKET_LIMITS.details}
                 value={details}
                 onChange={(e) => setDetails(e.target.value)}
                 placeholder="Device platform (Android/iOS) or support ticket reference…"
@@ -242,9 +376,17 @@ export function DataGovernanceView() {
 
             <button
               type="submit"
-              className="px-4 py-2 text-sm font-semibold text-white bg-[#6366F1] hover:bg-[#4F46E5] rounded-md transition-colors cursor-pointer"
+              disabled={isSubmitting}
+              className="px-4 py-2 text-sm font-semibold text-white bg-[#6366F1] hover:bg-[#4F46E5] disabled:opacity-60 rounded-md transition-colors cursor-pointer inline-flex items-center gap-2"
             >
-              Generate Request
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                  <span>Submitting Request...</span>
+                </>
+              ) : (
+                <span>Submit Deletion / Export Request</span>
+              )}
             </button>
           </form>
         )}

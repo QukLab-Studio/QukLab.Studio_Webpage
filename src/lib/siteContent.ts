@@ -218,3 +218,78 @@ export function generateStaticComplianceHtml(
     ),
   };
 }
+
+export type SupportTicketPlatform = 'Android (Google Play)' | 'iOS (Apple App Store)';
+export type SupportTicketStatus = 'open' | 'in_progress' | 'resolved';
+
+export interface SupportTicket {
+  ticketId: string;
+  platform: SupportTicketPlatform;
+  topic: string;
+  email: string;
+  message: string;
+  status: SupportTicketStatus;
+  createdAtMs?: number;
+}
+
+export type DataRequestType = 'delete' | 'export';
+export type DataRequestStatus = 'pending' | 'completed';
+
+export interface DataRequest {
+  requestId: string;
+  requestType: DataRequestType;
+  appName: string;
+  email: string;
+  details: string;
+  status: DataRequestStatus;
+  createdAtMs?: number;
+}
+
+export const TICKET_LIMITS = {
+  topic: 80,
+  email: 160,
+  message: 2000,
+  appName: 120,
+  details: 2000,
+} as const;
+
+export function buildGmailComposeUrl(params: {
+  to?: string;
+  subject?: string;
+  body?: string;
+}): string {
+  const query = new URLSearchParams({
+    view: 'cm',
+    fs: '1',
+    to: params.to ?? OWNER_EMAIL,
+  });
+  if (params.subject) query.set('su', params.subject);
+  if (params.body) query.set('body', params.body);
+  return `https://mail.google.com/mail/?${query.toString()}`;
+}
+
+export function buildOutlookComposeUrl(params: {
+  to?: string;
+  subject?: string;
+  body?: string;
+}): string {
+  const query = new URLSearchParams({
+    to: params.to ?? OWNER_EMAIL,
+  });
+  if (params.subject) query.set('subject', params.subject);
+  if (params.body) query.set('body', params.body);
+  return `https://outlook.live.com/mail/0/deeplink/compose?${query.toString()}`;
+}
+
+export function buildMailtoUrl(params: {
+  to?: string;
+  subject?: string;
+  body?: string;
+}): string {
+  const recipient = encodeURIComponent(params.to ?? OWNER_EMAIL);
+  const parts: string[] = [];
+  if (params.subject) parts.push(`subject=${encodeURIComponent(params.subject)}`);
+  if (params.body) parts.push(`body=${encodeURIComponent(params.body)}`);
+  return `mailto:${recipient}${parts.length > 0 ? `?${parts.join('&')}` : ''}`;
+}
+

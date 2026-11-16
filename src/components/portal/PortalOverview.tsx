@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Check, Copy, Lock, Smartphone } from 'lucide-react';
+import { ArrowRight, Check, Copy, ExternalLink, Lock, Smartphone } from 'lucide-react';
 import { usePortal } from '../../context/PortalContext';
 import { BrandLogo } from './BrandLogo';
 
@@ -194,6 +194,17 @@ export function PortalOverview() {
               className="px-4 py-2 text-xs font-semibold text-white bg-[#6366F1] hover:bg-[#4F46E5] rounded-md whitespace-nowrap"
             >
               Get Support
+            </a>
+          </div>
+          <div>
+            <a
+              href="https://riskradar-global-prod.netlify.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-mono text-[#22D3EE] hover:underline break-all"
+            >
+              <span>https://riskradar-global-prod.netlify.app</span>
+              <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             </a>
           </div>
         </div>

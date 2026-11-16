@@ -12,7 +12,18 @@ import {
   signOut,
   type User,
 } from 'firebase/auth';
-import { doc, onSnapshot, serverTimestamp, setDoc } from 'firebase/firestore';
+import {
+  collection,
+  deleteDoc,
+  doc,
+  onSnapshot,
+  orderBy,
+  query,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  type Timestamp,
+} from 'firebase/firestore';
 import {
   auth,
   db,
@@ -25,9 +36,16 @@ import {
   DEFAULT_SITE_CONTENT,
   FIELD_LIMITS,
   OWNER_EMAIL,
+  TICKET_LIMITS,
+  type DataRequest,
+  type DataRequestStatus,
+  type DataRequestType,
   type FaqItem,
   type OwnerConsoleConfig,
   type SiteContent,
+  type SupportTicket,
+  type SupportTicketPlatform,
+  type SupportTicketStatus,
 } from '../lib/siteContent';
 
 export interface ToastMessage {
@@ -42,6 +60,8 @@ interface PortalContextValue {
   isAuthorizedOwner: boolean;
   siteContent: SiteContent;
   ownerConfig: OwnerConsoleConfig;
+  supportTickets: SupportTicket[];
+  dataRequests: DataRequest[];
   isSavingContent: boolean;
   isSavingOwnerConfig: boolean;
   authError: string | null;
@@ -50,6 +70,22 @@ interface PortalContextValue {
   publishSiteContent: (next: SiteContent) => Promise<void>;
   resetSiteContent: () => Promise<void>;
   saveOwnerConfig: (next: OwnerConsoleConfig) => Promise<void>;
+  submitSupportTicket: (input: {
+    platform: SupportTicketPlatform;
+    topic: string;
+    email: string;
+    message: string;
+  }) => Promise<SupportTicket>;
+  updateSupportTicketStatus: (ticketId: string, status: SupportTicketStatus) => Promise<void>;
+  deleteSupportTicket: (ticketId: string) => Promise<void>;
+  submitDataRequest: (input: {
+    requestType: DataRequestType;
+    appName: string;
+    email: string;
+    details: string;
+  }) => Promise<DataRequest>;
+  updateDataRequestStatus: (requestId: string, status: DataRequestStatus) => Promise<void>;
+  deleteDataRequest: (requestId: string) => Promise<void>;
   notify: (tone: ToastMessage['tone'], text: string) => void;
   toasts: ToastMessage[];
   dismissToast: (id: string) => void;
@@ -112,11 +148,20 @@ function sanitizeOwnerConfig(input: OwnerConsoleConfig): OwnerConsoleConfig {
   };
 }
 
+function toMillis(ts: unknown): number | undefined {
+  if (ts && typeof ts === 'object' && 'toMillis' in ts && typeof (ts as Timestamp).toMillis === 'function') {
+    return (ts as Timestamp).toMillis();
+  }
+  return undefined;
+}
+
 export function PortalProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isAuthReady, setIsAuthReady] = useState(false);
   const [siteContent, setSiteContent] = useState<SiteContent>(DEFAULT_SITE_CONTENT);
   const [ownerConfig, setOwnerConfig] = useState<OwnerConsoleConfig>(DEFAULT_OWNER_CONFIG);
+  const [supportTickets, setSupportTickets] = useState<SupportTicket[]>([]);
+  const [dataRequests, setDataRequests] = useState<DataRequest[]>([]);
   const [isSavingContent, setIsSavingContent] = useState(false);
   const [isSavingOwnerConfig, setIsSavingOwnerConfig] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -181,18 +226,18 @@ export function PortalProvider({ children }: { children: ReactNode }) {
     return () => unsubscribe();
   }, [isAuthReady]);
 
-  // Subscribe to owner-only config ONLY when verified owner is signed in
+  // Subscribe to owner-only config, supportTickets, and dataRequests ONLY when verified owner is signed in
   useEffect(() => {
     if (!isAuthReady || !isAuthorizedOwner) {
       setOwnerConfig(DEFAULT_OWNER_CONFIG);
+      setSupportTickets([]);
+      setDataRequests([]);
       return;
     }
 
-    const path = 'ownerConsole/config';
-    const ref = doc(db, 'ownerConsole', 'config');
-
-    const unsubscribe = onSnapshot(
-      ref,
+    const configPath = 'ownerConsole/config';
+    const unsubConfig = onSnapshot(
+      doc(db, 'ownerConsole', 'config'),
       (snapshot) => {
         if (!snapshot.exists()) {
           setOwnerConfig(DEFAULT_OWNER_CONFIG);
@@ -209,11 +254,61 @@ export function PortalProvider({ children }: { children: ReactNode }) {
         });
       },
       (error) => {
-        handleFirestoreError(error, OperationType.GET, path);
+        handleFirestoreError(error, OperationType.GET, configPath);
       },
     );
 
-    return () => unsubscribe();
+    const ticketsPath = 'supportTickets';
+    const unsubTickets = onSnapshot(
+      query(collection(db, ticketsPath), orderBy('createdAt', 'desc')),
+      (snapshot) => {
+        const items: SupportTicket[] = snapshot.docs.map((d) => {
+          const data = d.data();
+          return {
+            ticketId: String(data.ticketId ?? d.id),
+            platform: (data.platform as SupportTicketPlatform) ?? 'Android (Google Play)',
+            topic: String(data.topic ?? ''),
+            email: String(data.email ?? ''),
+            message: String(data.message ?? ''),
+            status: (data.status as SupportTicketStatus) ?? 'open',
+            createdAtMs: toMillis(data.createdAt),
+          };
+        });
+        setSupportTickets(items);
+      },
+      (error) => {
+        handleFirestoreError(error, OperationType.LIST, ticketsPath);
+      },
+    );
+
+    const requestsPath = 'dataRequests';
+    const unsubRequests = onSnapshot(
+      query(collection(db, requestsPath), orderBy('createdAt', 'desc')),
+      (snapshot) => {
+        const items: DataRequest[] = snapshot.docs.map((d) => {
+          const data = d.data();
+          return {
+            requestId: String(data.requestId ?? d.id),
+            requestType: (data.requestType as DataRequestType) ?? 'delete',
+            appName: String(data.appName ?? ''),
+            email: String(data.email ?? ''),
+            details: String(data.details ?? ''),
+            status: (data.status as DataRequestStatus) ?? 'pending',
+            createdAtMs: toMillis(data.createdAt),
+          };
+        });
+        setDataRequests(items);
+      },
+      (error) => {
+        handleFirestoreError(error, OperationType.LIST, requestsPath);
+      },
+    );
+
+    return () => {
+      unsubConfig();
+      unsubTickets();
+      unsubRequests();
+    };
   }, [isAuthReady, isAuthorizedOwner]);
 
   const signInWithGoogle = useCallback(async () => {
@@ -289,6 +384,140 @@ export function PortalProvider({ children }: { children: ReactNode }) {
     [isAuthorizedOwner, notify],
   );
 
+  const submitSupportTicket = useCallback(
+    async (input: {
+      platform: SupportTicketPlatform;
+      topic: string;
+      email: string;
+      message: string;
+    }): Promise<SupportTicket> => {
+      const ticketId = `SUP-${Date.now().toString(36).toUpperCase()}-${Math.random()
+        .toString(36)
+        .slice(2, 5)
+        .toUpperCase()}`;
+      const payload: SupportTicket = {
+        ticketId,
+        platform: input.platform,
+        topic: input.topic.trim().slice(0, TICKET_LIMITS.topic) || 'General Support',
+        email: input.email.trim().slice(0, TICKET_LIMITS.email),
+        message: input.message.trim().slice(0, TICKET_LIMITS.message),
+        status: 'open',
+      };
+      const path = `supportTickets/${ticketId}`;
+      try {
+        await setDoc(doc(db, 'supportTickets', ticketId), {
+          ...payload,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        notify('success', `Service ticket ${ticketId} generated and logged.`);
+        return { ...payload, createdAtMs: Date.now() };
+      } catch (error) {
+        handleFirestoreError(error, OperationType.CREATE, path);
+        throw error;
+      }
+    },
+    [notify],
+  );
+
+  const updateSupportTicketStatus = useCallback(
+    async (ticketId: string, status: SupportTicketStatus) => {
+      if (!isAuthorizedOwner) return;
+      const path = `supportTickets/${ticketId}`;
+      try {
+        await updateDoc(doc(db, 'supportTickets', ticketId), {
+          status,
+          updatedAt: serverTimestamp(),
+        });
+        notify('success', `Updated ticket ${ticketId} to ${status.replace('_', ' ')}.`);
+      } catch (error) {
+        handleFirestoreError(error, OperationType.UPDATE, path);
+      }
+    },
+    [isAuthorizedOwner, notify],
+  );
+
+  const deleteSupportTicket = useCallback(
+    async (ticketId: string) => {
+      if (!isAuthorizedOwner) return;
+      const path = `supportTickets/${ticketId}`;
+      try {
+        await deleteDoc(doc(db, 'supportTickets', ticketId));
+        notify('info', `Removed ticket ${ticketId}.`);
+      } catch (error) {
+        handleFirestoreError(error, OperationType.DELETE, path);
+      }
+    },
+    [isAuthorizedOwner, notify],
+  );
+
+  const submitDataRequest = useCallback(
+    async (input: {
+      requestType: DataRequestType;
+      appName: string;
+      email: string;
+      details: string;
+    }): Promise<DataRequest> => {
+      const requestId = `QL-${Date.now().toString(36).toUpperCase()}-${Math.random()
+        .toString(36)
+        .slice(2, 5)
+        .toUpperCase()}`;
+      const payload: DataRequest = {
+        requestId,
+        requestType: input.requestType,
+        appName: input.appName.trim().slice(0, TICKET_LIMITS.appName) || siteContent.flagshipName,
+        email: input.email.trim().slice(0, TICKET_LIMITS.email),
+        details: input.details.trim().slice(0, TICKET_LIMITS.details),
+        status: 'pending',
+      };
+      const path = `dataRequests/${requestId}`;
+      try {
+        await setDoc(doc(db, 'dataRequests', requestId), {
+          ...payload,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        notify('success', `Data governance request ${requestId} logged.`);
+        return { ...payload, createdAtMs: Date.now() };
+      } catch (error) {
+        handleFirestoreError(error, OperationType.CREATE, path);
+        throw error;
+      }
+    },
+    [notify, siteContent.flagshipName],
+  );
+
+  const updateDataRequestStatus = useCallback(
+    async (requestId: string, status: DataRequestStatus) => {
+      if (!isAuthorizedOwner) return;
+      const path = `dataRequests/${requestId}`;
+      try {
+        await updateDoc(doc(db, 'dataRequests', requestId), {
+          status,
+          updatedAt: serverTimestamp(),
+        });
+        notify('success', `Updated request ${requestId} to ${status}.`);
+      } catch (error) {
+        handleFirestoreError(error, OperationType.UPDATE, path);
+      }
+    },
+    [isAuthorizedOwner, notify],
+  );
+
+  const deleteDataRequest = useCallback(
+    async (requestId: string) => {
+      if (!isAuthorizedOwner) return;
+      const path = `dataRequests/${requestId}`;
+      try {
+        await deleteDoc(doc(db, 'dataRequests', requestId));
+        notify('info', `Removed request ${requestId}.`);
+      } catch (error) {
+        handleFirestoreError(error, OperationType.DELETE, path);
+      }
+    },
+    [isAuthorizedOwner, notify],
+  );
+
   return (
     <PortalContext.Provider
       value={{
@@ -297,6 +526,8 @@ export function PortalProvider({ children }: { children: ReactNode }) {
         isAuthorizedOwner,
         siteContent,
         ownerConfig,
+        supportTickets,
+        dataRequests,
         isSavingContent,
         isSavingOwnerConfig,
         authError,
@@ -305,6 +536,12 @@ export function PortalProvider({ children }: { children: ReactNode }) {
         publishSiteContent,
         resetSiteContent,
         saveOwnerConfig,
+        submitSupportTicket,
+        updateSupportTicketStatus,
+        deleteSupportTicket,
+        submitDataRequest,
+        updateDataRequestStatus,
+        deleteDataRequest,
         notify,
         toasts,
         dismissToast,

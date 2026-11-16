@@ -104,6 +104,68 @@ service cloud.firestore {
         && data.updatedAt is timestamp && data.updatedAt == request.time;
     }
 
+    function isValidSupportTicket(data) {
+      return data.keys().hasAll([
+          'ticketId',
+          'platform',
+          'topic',
+          'email',
+          'message',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ticketId',
+          'platform',
+          'topic',
+          'email',
+          'message',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ticketId is string && data.ticketId.size() > 0 && data.ticketId.size() <= 40
+        && data.platform is string && data.platform in ['Android (Google Play)', 'iOS (Apple App Store)']
+        && data.topic is string && data.topic.size() > 0 && data.topic.size() <= 80
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.message is string && data.message.size() > 0 && data.message.size() <= 2000
+        && data.status is string && data.status in ['open', 'in_progress', 'resolved']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDataRequest(data) {
+      return data.keys().hasAll([
+          'requestId',
+          'requestType',
+          'appName',
+          'email',
+          'details',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'requestId',
+          'requestType',
+          'appName',
+          'email',
+          'details',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.requestId is string && data.requestId.size() > 0 && data.requestId.size() <= 40
+        && data.requestType is string && data.requestType in ['delete', 'export']
+        && data.appName is string && data.appName.size() > 0 && data.appName.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.details is string && data.details.size() <= 2000
+        && data.status is string && data.status in ['pending', 'completed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // Public site copy: readable by anyone at siteContent/public, writable only by verified owner
     match /siteContent/{docId} {
       allow get: if isValidId(docId) && docId == 'public';
@@ -148,6 +210,54 @@ service cloud.firestore {
           'updatedAt'
         ]);
       allow delete: if false;
+    }
+
+    // Support tickets: public create with strict schema validation; reads/status updates/deletes restricted to verified owner
+    match /supportTickets/{ticketId} {
+      allow get: if isAuthorizedOwner() && isValidId(ticketId);
+      allow list: if isAuthorizedOwner();
+      allow create: if isValidId(ticketId)
+        && isValidSupportTicket(incoming())
+        && incoming().ticketId == ticketId
+        && incoming().status == 'open'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAuthorizedOwner()
+        && isValidId(ticketId)
+        && isValidSupportTicket(incoming())
+        && incoming().ticketId == existing().ticketId
+        && incoming().createdAt == existing().createdAt
+        && incoming().email == existing().email
+        && incoming().platform == existing().platform
+        && incoming().topic == existing().topic
+        && incoming().message == existing().message
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isAuthorizedOwner() && isValidId(ticketId);
+    }
+
+    // Data governance requests: public create with strict schema validation; reads/status updates/deletes restricted to verified owner
+    match /dataRequests/{requestId} {
+      allow get: if isAuthorizedOwner() && isValidId(requestId);
+      allow list: if isAuthorizedOwner();
+      allow create: if isValidId(requestId)
+        && isValidDataRequest(incoming())
+        && incoming().requestId == requestId
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAuthorizedOwner()
+        && isValidId(requestId)
+        && isValidDataRequest(incoming())
+        && incoming().requestId == existing().requestId
+        && incoming().createdAt == existing().createdAt
+        && incoming().requestType == existing().requestType
+        && incoming().appName == existing().appName
+        && incoming().email == existing().email
+        && incoming().details == existing().details
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isAuthorizedOwner() && isValidId(requestId);
     }
   }
 }

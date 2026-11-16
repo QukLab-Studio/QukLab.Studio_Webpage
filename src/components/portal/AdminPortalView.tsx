@@ -7,9 +7,11 @@ import {
   Download,
   ExternalLink,
   FileText,
+  Inbox,
   Loader2,
   Lock,
   LogOut,
+  Mail,
   Plus,
   RotateCcw,
   Save,
@@ -21,6 +23,8 @@ import { BrandLogo } from './BrandLogo';
 import {
   FIELD_LIMITS,
   OWNER_EMAIL,
+  buildGmailComposeUrl,
+  buildOutlookComposeUrl,
   generateStaticComplianceHtml,
   type FaqItem,
   type OwnerConsoleConfig,
@@ -28,7 +32,7 @@ import {
   type StaticDocKey,
 } from '../../lib/siteContent';
 
-type AdminTab = 'console' | 'editor';
+type AdminTab = 'console' | 'editor' | 'tickets';
 
 const STATIC_DOC_OPTIONS: Array<{ key: StaticDocKey; label: string; filename: string }> = [
   { key: 'privacy', label: 'Privacy Policy', filename: 'privacy-policy.html' },
@@ -67,6 +71,8 @@ export function AdminPortalView() {
     isAuthorizedOwner,
     siteContent,
     ownerConfig,
+    supportTickets,
+    dataRequests,
     isSavingContent,
     isSavingOwnerConfig,
     authError,
@@ -75,6 +81,10 @@ export function AdminPortalView() {
     publishSiteContent,
     resetSiteContent,
     saveOwnerConfig,
+    updateSupportTicketStatus,
+    deleteSupportTicket,
+    updateDataRequestStatus,
+    deleteDataRequest,
     notify,
   } = usePortal();
 
@@ -323,7 +333,7 @@ export function AdminPortalView() {
       <div
         role="tablist"
         aria-label="Owner console sections"
-        className="inline-flex rounded-lg border border-[#1E293B] bg-[#0F172A] p-1 gap-1"
+        className="inline-flex flex-wrap rounded-lg border border-[#1E293B] bg-[#0F172A] p-1 gap-1"
       >
         <button
           type="button"
@@ -350,6 +360,26 @@ export function AdminPortalView() {
           }`}
         >
           Live Content Editor
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'tickets'}
+          onClick={() => setActiveTab('tickets')}
+          className={`px-4 py-2 text-xs font-semibold rounded-md transition-colors cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 ${
+            activeTab === 'tickets'
+              ? 'bg-[#6366F1] text-white'
+              : 'text-[#94A3B8] hover:text-[#F8FAFC]'
+          }`}
+        >
+          <Inbox className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>Support &amp; Data Tickets</span>
+          <span className="font-mono tabular-nums text-[11px] opacity-85">
+            (
+            {supportTickets.filter((t) => t.status !== 'resolved').length +
+              dataRequests.filter((r) => r.status !== 'completed').length}
+            )
+          </span>
         </button>
       </div>
 
@@ -1005,6 +1035,251 @@ export function AdminPortalView() {
             </div>
           </section>
         </form>
+      )}
+
+      {/* TAB 3: Support & Data Governance Tickets Inbox */}
+      {activeTab === 'tickets' && (
+        <div className="space-y-8">
+          {/* Support Tickets */}
+          <section className="rounded-xl border border-[#1E293B] bg-[#0F172A] p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-display text-lg font-semibold text-[#F8FAFC]">
+                  Application Support Tickets
+                </h2>
+                <p className="text-xs text-[#94A3B8]">
+                  Submitted from the public #support form and stored securely in Firestore.
+                </p>
+              </div>
+              <span className="text-xs font-mono text-[#22D3EE] tabular-nums">
+                {supportTickets.length} total
+              </span>
+            </div>
+
+            {supportTickets.length === 0 ? (
+              <div className="rounded-lg border border-[#1E293B] bg-[#090D16] p-6 text-xs text-[#64748B]">
+                No support tickets have been submitted yet.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {supportTickets.map((ticket) => (
+                  <div
+                    key={ticket.ticketId}
+                    className="rounded-lg border border-[#1E293B] bg-[#090D16] p-4 space-y-3"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <span className="font-mono font-semibold text-[#22D3EE]">
+                          {ticket.ticketId}
+                        </span>
+                        <span className="text-[#64748B]">·</span>
+                        <span className="text-[#F8FAFC] font-medium">{ticket.topic}</span>
+                        <span className="text-[#64748B]">·</span>
+                        <span className="text-[#94A3B8]">{ticket.platform}</span>
+                      </div>
+                      <span
+                        className={`text-[11px] font-mono uppercase ${
+                          ticket.status === 'resolved'
+                            ? 'text-[#22C55E]'
+                            : ticket.status === 'in_progress'
+                              ? 'text-[#F59E0B]'
+                              : 'text-[#22D3EE]'
+                        }`}
+                      >
+                        {ticket.status.replace('_', ' ')}
+                      </span>
+                    </div>
+
+                    <p className="text-xs text-[#CBD5E1] whitespace-pre-wrap leading-relaxed">
+                      {ticket.message}
+                    </p>
+
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#1E293B] text-xs">
+                      <span className="font-mono text-[#94A3B8]">
+                        From: {ticket.email}
+                        {ticket.createdAtMs
+                          ? ` · ${new Date(ticket.createdAtMs).toLocaleString()}`
+                          : ''}
+                      </span>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <a
+                          href={buildGmailComposeUrl({
+                            to: ticket.email,
+                            subject: `Re: [${ticket.ticketId}] ${ticket.topic}`,
+                            body: `Hi,\n\nRegarding your support ticket ${ticket.ticketId}:\n\n`,
+                          })}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-2.5 py-1 text-[11px] font-medium text-[#CBD5E1] bg-[#0F172A] border border-[#1E293B] hover:border-[#334155] rounded inline-flex items-center gap-1"
+                        >
+                          <Mail className="w-3 h-3" aria-hidden="true" />
+                          <span>Reply (Gmail)</span>
+                        </a>
+                        <a
+                          href={buildOutlookComposeUrl({
+                            to: ticket.email,
+                            subject: `Re: [${ticket.ticketId}] ${ticket.topic}`,
+                            body: `Hi,\n\nRegarding your support ticket ${ticket.ticketId}:\n\n`,
+                          })}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-2.5 py-1 text-[11px] font-medium text-[#CBD5E1] bg-[#0F172A] border border-[#1E293B] hover:border-[#334155] rounded inline-flex items-center gap-1"
+                        >
+                          <span>Reply (Outlook)</span>
+                        </a>
+                        {ticket.status !== 'in_progress' && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateSupportTicketStatus(ticket.ticketId, 'in_progress')
+                            }
+                            className="px-2.5 py-1 text-[11px] font-medium text-[#F59E0B] bg-[#0F172A] border border-[#1E293B] hover:border-[#334155] rounded cursor-pointer"
+                          >
+                            Mark In Progress
+                          </button>
+                        )}
+                        {ticket.status !== 'resolved' ? (
+                          <button
+                            type="button"
+                            onClick={() => updateSupportTicketStatus(ticket.ticketId, 'resolved')}
+                            className="px-2.5 py-1 text-[11px] font-medium text-[#22C55E] bg-[#0F172A] border border-[#1E293B] hover:border-[#334155] rounded cursor-pointer"
+                          >
+                            Resolve
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => updateSupportTicketStatus(ticket.ticketId, 'open')}
+                            className="px-2.5 py-1 text-[11px] font-medium text-[#CBD5E1] bg-[#0F172A] border border-[#1E293B] hover:border-[#334155] rounded cursor-pointer"
+                          >
+                            Reopen
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => deleteSupportTicket(ticket.ticketId)}
+                          aria-label={`Delete ticket ${ticket.ticketId}`}
+                          className="p-1 text-[#64748B] hover:text-[#EF4444] cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* Data Governance Requests */}
+          <section className="rounded-xl border border-[#1E293B] bg-[#0F172A] p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-display text-lg font-semibold text-[#F8FAFC]">
+                  Data Deletion &amp; Export Requests
+                </h2>
+                <p className="text-xs text-[#94A3B8]">
+                  Submitted from #data-deletion for Google Play Data Safety &amp; App Store 5.1.1(v).
+                </p>
+              </div>
+              <span className="text-xs font-mono text-[#22D3EE] tabular-nums">
+                {dataRequests.length} total
+              </span>
+            </div>
+
+            {dataRequests.length === 0 ? (
+              <div className="rounded-lg border border-[#1E293B] bg-[#090D16] p-6 text-xs text-[#64748B]">
+                No data deletion or export requests have been submitted yet.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {dataRequests.map((req) => (
+                  <div
+                    key={req.requestId}
+                    className="rounded-lg border border-[#1E293B] bg-[#090D16] p-4 space-y-3"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <span className="font-mono font-semibold text-[#22D3EE]">
+                          {req.requestId}
+                        </span>
+                        <span className="text-[#64748B]">·</span>
+                        <span className="text-[#F8FAFC] font-medium">
+                          {req.requestType === 'delete'
+                            ? 'Permanent Data Deletion'
+                            : 'Data Portability Export'}
+                        </span>
+                        <span className="text-[#64748B]">·</span>
+                        <span className="text-[#94A3B8]">{req.appName}</span>
+                      </div>
+                      <span
+                        className={`text-[11px] font-mono uppercase ${
+                          req.status === 'completed' ? 'text-[#22C55E]' : 'text-[#F59E0B]'
+                        }`}
+                      >
+                        {req.status}
+                      </span>
+                    </div>
+
+                    {req.details && (
+                      <p className="text-xs text-[#CBD5E1] whitespace-pre-wrap leading-relaxed">
+                        {req.details}
+                      </p>
+                    )}
+
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#1E293B] text-xs">
+                      <span className="font-mono text-[#94A3B8]">
+                        Account: {req.email}
+                        {req.createdAtMs ? ` · ${new Date(req.createdAtMs).toLocaleString()}` : ''}
+                      </span>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <a
+                          href={buildGmailComposeUrl({
+                            to: req.email,
+                            subject: `Re: [${req.requestId}] ${req.appName} Data Request`,
+                          })}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-2.5 py-1 text-[11px] font-medium text-[#CBD5E1] bg-[#0F172A] border border-[#1E293B] hover:border-[#334155] rounded inline-flex items-center gap-1"
+                        >
+                          <Mail className="w-3 h-3" aria-hidden="true" />
+                          <span>Reply (Gmail)</span>
+                        </a>
+                        {req.status !== 'completed' ? (
+                          <button
+                            type="button"
+                            onClick={() => updateDataRequestStatus(req.requestId, 'completed')}
+                            className="px-2.5 py-1 text-[11px] font-medium text-[#22C55E] bg-[#0F172A] border border-[#1E293B] hover:border-[#334155] rounded cursor-pointer"
+                          >
+                            Mark Completed
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => updateDataRequestStatus(req.requestId, 'pending')}
+                            className="px-2.5 py-1 text-[11px] font-medium text-[#CBD5E1] bg-[#0F172A] border border-[#1E293B] hover:border-[#334155] rounded cursor-pointer"
+                          >
+                            Reopen
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => deleteDataRequest(req.requestId)}
+                          aria-label={`Delete request ${req.requestId}`}
+                          className="p-1 text-[#64748B] hover:text-[#EF4444] cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
       )}
     </div>
   );

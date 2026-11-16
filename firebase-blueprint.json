@@ -121,6 +121,120 @@
         "notes",
         "updatedAt"
       ]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "User-submitted application support ticket stored for studio review.",
+      "type": "object",
+      "properties": {
+        "ticketId": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Generated service ticket identifier."
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["Android (Google Play)", "iOS (Apple App Store)"],
+          "description": "Target mobile platform."
+        },
+        "topic": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Support category."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Submitter reply email address."
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Issue description and reproduction steps."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "in_progress", "resolved"],
+          "description": "Ticket resolution status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "ticketId",
+        "platform",
+        "topic",
+        "email",
+        "message",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DataRequest": {
+      "title": "DataRequest",
+      "description": "User-submitted account/data deletion or portability export request.",
+      "type": "object",
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Generated data governance request identifier."
+        },
+        "requestType": {
+          "type": "string",
+          "enum": ["delete", "export"],
+          "description": "Deletion or export request type."
+        },
+        "appName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Target QukLab.Studio application name."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Account or contact email address."
+        },
+        "details": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Optional identifier or verification notes."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "completed"],
+          "description": "Request fulfillment status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "requestId",
+        "requestType",
+        "appName",
+        "email",
+        "details",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -135,6 +249,18 @@
         "$ref": "#/entities/OwnerConsoleConfig"
       },
       "description": "Private owner console configuration document at ownerConsole/config."
+    },
+    "/supportTickets/{ticketId}": {
+      "schema": {
+        "$ref": "#/entities/SupportTicket"
+      },
+      "description": "User support tickets readable and manageable only by the verified owner."
+    },
+    "/dataRequests/{requestId}": {
+      "schema": {
+        "$ref": "#/entities/DataRequest"
+      },
+      "description": "User data deletion/export requests readable and manageable only by the verified owner."
     }
   }
 }
