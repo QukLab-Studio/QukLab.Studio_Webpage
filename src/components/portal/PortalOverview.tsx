@@ -73,7 +73,12 @@ export function PortalOverview() {
           <h1 className="font-display text-[clamp(2.15rem,3.6vw,3.25rem)] font-bold leading-[1.12] tracking-tight text-[#F8FAFC] [text-wrap:balance]">
             {siteContent.heroPrefix}{' '}
             {siteContent.heroHighlight && (
-              <span className="text-[#DC2626]">{siteContent.heroHighlight}</span>
+              <>
+                <span className="text-[#FF2E2E]">
+                  {siteContent.heroHighlight.replace(/\.$/, '')}
+                </span>
+                .
+              </>
             )}
           </h1>
 
@@ -166,29 +171,54 @@ export function PortalOverview() {
       )}
 
       {/* Flagship Product Showcase */}
-      <section className="rounded-lg border border-[#1E293B] bg-[#0F172A] p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="space-y-2 max-w-2xl">
-          <div className="text-xs font-mono text-[#22D3EE]">
-            Flagship Release · {siteContent.flagshipPlatforms}
+      <section className="rounded-lg border border-[#1E293B] bg-[#0F172A] p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div className="lg:col-span-6 space-y-5">
+          <div className="space-y-2">
+            <div className="text-xs font-mono text-[#22D3EE]">
+              Flagship Release · {siteContent.flagshipPlatforms}
+            </div>
+            <h2 className="font-display text-2xl font-bold text-[#F8FAFC]">
+              {siteContent.flagshipName}
+            </h2>
+            <p className="text-sm text-[#94A3B8] leading-relaxed">{siteContent.flagshipSummary}</p>
           </div>
-          <h2 className="font-display text-2xl font-bold text-[#F8FAFC]">
-            {siteContent.flagshipName}
-          </h2>
-          <p className="text-sm text-[#94A3B8] leading-relaxed">{siteContent.flagshipSummary}</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <a
+              href="#privacy-policy"
+              className="px-4 py-2 text-xs font-medium text-[#F8FAFC] bg-[#090D16] border border-[#1E293B] hover:border-[#334155] rounded-md whitespace-nowrap"
+            >
+              App Privacy Disclosures
+            </a>
+            <a
+              href="#support"
+              className="px-4 py-2 text-xs font-semibold text-white bg-[#6366F1] hover:bg-[#4F46E5] rounded-md whitespace-nowrap"
+            >
+              Get Support
+            </a>
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
-          <a
-            href="#privacy-policy"
-            className="px-4 py-2 text-xs font-medium text-[#F8FAFC] bg-[#090D16] border border-[#1E293B] hover:border-[#334155] rounded-md whitespace-nowrap"
-          >
-            App Privacy Disclosures
-          </a>
-          <a
-            href="#support"
-            className="px-4 py-2 text-xs font-semibold text-white bg-[#6366F1] hover:bg-[#4F46E5] rounded-md whitespace-nowrap"
-          >
-            Get Support
-          </a>
+
+        <div className="lg:col-span-6 grid grid-cols-2 gap-3.5 max-w-[500px] lg:ml-auto w-full">
+          <figure className="rounded-lg border border-[#1E293B] bg-[#090D16] overflow-hidden">
+            <img
+              src="/assets/aistudio/image_59376ee1.png"
+              alt="RiskRadar Global 2D hazard map and disaster legend view"
+              className="w-full aspect-[772/942] object-contain block"
+            />
+            <figcaption className="px-2.5 py-1.5 border-t border-[#1E293B] text-[11px] font-mono text-[#94A3B8] text-center">
+              2D Hazard Map
+            </figcaption>
+          </figure>
+          <figure className="rounded-lg border border-[#1E293B] bg-[#090D16] overflow-hidden">
+            <img
+              src="/assets/aistudio/image_7b3f1b18.png"
+              alt="RiskRadar Global 3D interactive globe view"
+              className="w-full aspect-[773/942] object-contain block"
+            />
+            <figcaption className="px-2.5 py-1.5 border-t border-[#1E293B] text-[11px] font-mono text-[#94A3B8] text-center">
+              3D Globe View
+            </figcaption>
+          </figure>
         </div>
       </section>
 

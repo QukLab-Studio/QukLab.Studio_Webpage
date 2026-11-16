@@ -48,8 +48,8 @@ export const FIELD_LIMITS = {
 } as const;
 
 export const DEFAULT_SITE_CONTENT: SiteContent = {
-  heroPrefix: 'Hi-engineering intelligence for mobile & web built in tiny',
-  heroHighlight: 'Red Dot.',
+  heroPrefix: 'Engineering Intelligence for mobile & web built from tiny',
+  heroHighlight: 'Red Dot',
   heroDescription:
     'QukLab.Studio is an independent AI-first software development studio crafting high-utility mobile applications for Android and iOS. This portal provides verified legal policies, user data governance, and dedicated application support required by Google Play and the Apple App Store.',
   flagshipName: 'RiskRadar Global',
