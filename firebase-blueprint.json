@@ -1,0 +1,140 @@
+{
+  "entities": {
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Publicly readable QukLab.Studio website and compliance portal copy editable only by the verified owner.",
+      "type": "object",
+      "properties": {
+        "heroPrefix": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Hero headline lead-in text before the highlighted phrase."
+        },
+        "heroHighlight": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Highlighted hero keyword (e.g. Red Dot)."
+        },
+        "heroDescription": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Main hero summary paragraph."
+        },
+        "flagshipName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Flagship mobile application name (e.g. RiskRadar Global)."
+        },
+        "flagshipPlatforms": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Supported platforms string (e.g. Android & iOS)."
+        },
+        "flagshipSummary": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Flagship application overview copy."
+        },
+        "effectiveDate": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Policy effective date string."
+        },
+        "operatingHours": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Studio support operating hours."
+        },
+        "supportSla": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Support response SLA commitment."
+        },
+        "faqs": {
+          "type": "array",
+          "description": "Bounded list of support FAQ items (max 20)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest publish."
+        }
+      },
+      "required": [
+        "heroPrefix",
+        "heroHighlight",
+        "heroDescription",
+        "flagshipName",
+        "flagshipPlatforms",
+        "flagshipSummary",
+        "effectiveDate",
+        "operatingHours",
+        "supportSla",
+        "faqs",
+        "updatedAt"
+      ]
+    },
+    "OwnerConsoleConfig": {
+      "title": "OwnerConsoleConfig",
+      "description": "Private owner-only store submission checklist and app identifier notes.",
+      "type": "object",
+      "properties": {
+        "playPrivacyChecked": {
+          "type": "boolean",
+          "description": "Google Play privacy URL verified."
+        },
+        "playDeletionChecked": {
+          "type": "boolean",
+          "description": "Google Play data deletion URL verified."
+        },
+        "appleSupportChecked": {
+          "type": "boolean",
+          "description": "Apple App Store support URL verified."
+        },
+        "androidPackageId": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Android application package ID."
+        },
+        "iosBundleId": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "iOS bundle identifier."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Private owner compliance notes."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update."
+        }
+      },
+      "required": [
+        "playPrivacyChecked",
+        "playDeletionChecked",
+        "appleSupportChecked",
+        "androidPackageId",
+        "iosBundleId",
+        "notes",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/siteContent/{docId}": {
+      "schema": {
+        "$ref": "#/entities/SiteContent"
+      },
+      "description": "Public website copy document at siteContent/public."
+    },
+    "/ownerConsole/{docId}": {
+      "schema": {
+        "$ref": "#/entities/OwnerConsoleConfig"
+      },
+      "description": "Private owner console configuration document at ownerConsole/config."
+    }
+  }
+}

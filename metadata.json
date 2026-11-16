@@ -1,0 +1,8 @@
+{
+  "name": "QukLab.Studio-Website",
+  "description": "QukLab.Studio is an independent AI-first software development studio crafting high-utility mobile applications for Android and iOS. This portal provides verified legal policies, user data governance, and dedicated application support required by Google Play and the Apple App Store.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

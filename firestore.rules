@@ -1,0 +1,153 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAuthorizedOwner() {
+      return isSignedIn()
+        && request.auth.token.email == 'quklab.studio@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidSiteContent(data) {
+      return data.keys().hasAll([
+          'heroPrefix',
+          'heroHighlight',
+          'heroDescription',
+          'flagshipName',
+          'flagshipPlatforms',
+          'flagshipSummary',
+          'effectiveDate',
+          'operatingHours',
+          'supportSla',
+          'faqs',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'heroPrefix',
+          'heroHighlight',
+          'heroDescription',
+          'flagshipName',
+          'flagshipPlatforms',
+          'flagshipSummary',
+          'effectiveDate',
+          'operatingHours',
+          'supportSla',
+          'faqs',
+          'updatedAt'
+        ])
+        && data.heroPrefix is string && data.heroPrefix.size() > 0 && data.heroPrefix.size() <= 200
+        && data.heroHighlight is string && data.heroHighlight.size() <= 100
+        && data.heroDescription is string && data.heroDescription.size() > 0 && data.heroDescription.size() <= 1000
+        && data.flagshipName is string && data.flagshipName.size() > 0 && data.flagshipName.size() <= 120
+        && data.flagshipPlatforms is string && data.flagshipPlatforms.size() > 0 && data.flagshipPlatforms.size() <= 120
+        && data.flagshipSummary is string && data.flagshipSummary.size() > 0 && data.flagshipSummary.size() <= 1000
+        && data.effectiveDate is string && data.effectiveDate.size() > 0 && data.effectiveDate.size() <= 60
+        && data.operatingHours is string && data.operatingHours.size() > 0 && data.operatingHours.size() <= 160
+        && data.supportSla is string && data.supportSla.size() > 0 && data.supportSla.size() <= 160
+        && data.faqs is list && data.faqs.size() <= 20
+        && (
+          data.faqs.size() == 0
+          || (
+            data.faqs[0] is map
+            && data.faqs[0].question is string && data.faqs[0].question.size() <= 300
+            && data.faqs[0].answer is string && data.faqs[0].answer.size() <= 2000
+          )
+        )
+        && data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidOwnerConfig(data) {
+      return data.keys().hasAll([
+          'playPrivacyChecked',
+          'playDeletionChecked',
+          'appleSupportChecked',
+          'androidPackageId',
+          'iosBundleId',
+          'notes',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'playPrivacyChecked',
+          'playDeletionChecked',
+          'appleSupportChecked',
+          'androidPackageId',
+          'iosBundleId',
+          'notes',
+          'updatedAt'
+        ])
+        && data.playPrivacyChecked is bool
+        && data.playDeletionChecked is bool
+        && data.appleSupportChecked is bool
+        && data.androidPackageId is string && data.androidPackageId.size() <= 160
+        && data.iosBundleId is string && data.iosBundleId.size() <= 160
+        && data.notes is string && data.notes.size() <= 2000
+        && data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    // Public site copy: readable by anyone at siteContent/public, writable only by verified owner
+    match /siteContent/{docId} {
+      allow get: if isValidId(docId) && docId == 'public';
+      allow list: if false;
+      allow create: if isAuthorizedOwner() && isValidId(docId) && docId == 'public' && isValidSiteContent(incoming());
+      allow update: if isAuthorizedOwner()
+        && isValidId(docId)
+        && docId == 'public'
+        && isValidSiteContent(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'heroPrefix',
+          'heroHighlight',
+          'heroDescription',
+          'flagshipName',
+          'flagshipPlatforms',
+          'flagshipSummary',
+          'effectiveDate',
+          'operatingHours',
+          'supportSla',
+          'faqs',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // Private owner-only console state & checklist: strictly owner read/write
+    match /ownerConsole/{docId} {
+      allow get: if isAuthorizedOwner() && isValidId(docId) && docId == 'config';
+      allow list: if false;
+      allow create: if isAuthorizedOwner() && isValidId(docId) && docId == 'config' && isValidOwnerConfig(incoming());
+      allow update: if isAuthorizedOwner()
+        && isValidId(docId)
+        && docId == 'config'
+        && isValidOwnerConfig(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'playPrivacyChecked',
+          'playDeletionChecked',
+          'appleSupportChecked',
+          'androidPackageId',
+          'iosBundleId',
+          'notes',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+  }
+}
