@@ -19,6 +19,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { usePortal } from '../../context/PortalContext';
+import { FIREBASE_PROJECT_ID } from '../../lib/firebase';
 import { BrandLogo } from './BrandLogo';
 import {
   FIELD_LIMITS,
@@ -76,6 +77,7 @@ export function AdminPortalView() {
     isSavingContent,
     isSavingOwnerConfig,
     authError,
+    authErrorCode,
     signInWithGoogle,
     signOutUser,
     publishSiteContent,
@@ -92,6 +94,7 @@ export function AdminPortalView() {
   const [draftOwnerConfig, setDraftOwnerConfig] = useState<OwnerConsoleConfig>(ownerConfig);
   const [draftContent, setDraftContent] = useState<SiteContent>(siteContent);
   const [copiedRoute, setCopiedRoute] = useState<string | null>(null);
+  const [copiedDomain, setCopiedDomain] = useState(false);
   const [selectedDocKey, setSelectedDocKey] = useState<StaticDocKey>('privacy');
   const [copiedHtml, setCopiedHtml] = useState(false);
   const [confirmingReset, setConfirmingReset] = useState(false);
@@ -214,6 +217,26 @@ export function AdminPortalView() {
 
   // 2. Unauthenticated Sign-In Gate
   if (!user) {
+    const activeHostname =
+      typeof window !== 'undefined' && window.location.hostname
+        ? window.location.hostname
+        : 'quklabstudio.netlify.app';
+    const isUnauthorizedDomain =
+      authErrorCode === 'auth/unauthorized-domain' ||
+      Boolean(authError && authError.includes('unauthorized-domain'));
+    const firebaseAuthSettingsUrl = `https://console.firebase.google.com/project/${FIREBASE_PROJECT_ID}/authentication/settings`;
+
+    const handleCopyDomain = async () => {
+      try {
+        await navigator.clipboard.writeText(activeHostname);
+        setCopiedDomain(true);
+        notify('success', `Copied ${activeHostname} to clipboard.`);
+        setTimeout(() => setCopiedDomain(false), 1800);
+      } catch {
+        notify('error', 'Clipboard access is unavailable.');
+      }
+    };
+
     return (
       <div className="max-w-lg mx-auto py-12">
         <div className="rounded-xl border border-[#1E293B] bg-[#0F172A] p-8 space-y-6">
@@ -233,16 +256,78 @@ export function AdminPortalView() {
           </div>
 
           {authError && (
-            <div className="rounded-lg border border-[#EF4444]/40 bg-[#EF4444]/10 p-3.5 text-xs text-[#FCA5A5] flex items-start gap-2.5">
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#EF4444]" aria-hidden="true" />
-              <span>{authError}</span>
+            <div className="rounded-lg border border-[#EF4444]/40 bg-[#EF4444]/10 p-4 space-y-3 text-xs text-[#FCA5A5]">
+              <div className="flex items-start gap-2.5">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#EF4444]" aria-hidden="true" />
+                <div className="space-y-1">
+                  <div className="font-semibold text-[#F8FAFC]">
+                    {isUnauthorizedDomain
+                      ? 'Domain Not Authorized for Firebase Sign-In'
+                      : 'Google Sign-In Error'}
+                  </div>
+                  <p className="leading-relaxed">{authError}</p>
+                </div>
+              </div>
+
+              {isUnauthorizedDomain && (
+                <div className="border-t border-[#EF4444]/25 pt-3 space-y-3 text-[#CBD5E1]">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="space-y-0.5 min-w-0">
+                      <div className="text-[11px] text-[#94A3B8]">Detected Hostname</div>
+                      <div className="font-mono text-xs text-[#22D3EE] truncate">
+                        {activeHostname}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleCopyDomain}
+                      className="px-3 py-1.5 text-xs font-medium text-[#F8FAFC] bg-[#090D16] border border-[#1E293B] hover:border-[#334155] rounded-md cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
+                    >
+                      {copiedDomain ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-[#22C55E]" aria-hidden="true" />
+                          <span className="text-[#22C55E]">Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Copy Domain</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  <ol className="list-decimal list-inside space-y-1 text-xs text-[#94A3B8] leading-relaxed">
+                    <li>
+                      Open Firebase Console → <span className="text-[#F8FAFC]">Authentication</span>{' '}
+                      → <span className="text-[#F8FAFC]">Settings</span> →{' '}
+                      <span className="text-[#F8FAFC]">Authorized domains</span>.
+                    </li>
+                    <li>
+                      Select <span className="text-[#F8FAFC]">Add domain</span> and add{' '}
+                      <span className="font-mono text-[#22D3EE]">{activeHostname}</span>.
+                    </li>
+                    <li>Save in Firebase Console, then click Sign in with Google below.</li>
+                  </ol>
+
+                  <a
+                    href={firebaseAuthSettingsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#F8FAFC] bg-[#090D16] border border-[#1E293B] hover:border-[#22D3EE] rounded-md whitespace-nowrap shrink-0 transition-colors"
+                  >
+                    <span>Open Firebase Auth Settings</span>
+                    <ExternalLink className="w-3.5 h-3.5 text-[#22D3EE]" aria-hidden="true" />
+                  </a>
+                </div>
+              )}
             </div>
           )}
 
           <button
             type="button"
             onClick={signInWithGoogle}
-            className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-[#6366F1] hover:bg-[#4F46E5] rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-2"
+            className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-[#6366F1] hover:bg-[#4F46E5] rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap"
           >
             <ShieldCheck className="w-4 h-4" aria-hidden="true" />
             <span>Sign in with Google</span>

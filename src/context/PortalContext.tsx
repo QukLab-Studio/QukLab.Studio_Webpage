@@ -65,6 +65,7 @@ interface PortalContextValue {
   isSavingContent: boolean;
   isSavingOwnerConfig: boolean;
   authError: string | null;
+  authErrorCode: string | null;
   signInWithGoogle: () => Promise<void>;
   signOutUser: () => Promise<void>;
   publishSiteContent: (next: SiteContent) => Promise<void>;
@@ -165,6 +166,7 @@ export function PortalProvider({ children }: { children: ReactNode }) {
   const [isSavingContent, setIsSavingContent] = useState(false);
   const [isSavingOwnerConfig, setIsSavingOwnerConfig] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [authErrorCode, setAuthErrorCode] = useState<string | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   const isAuthorizedOwner = Boolean(
@@ -186,6 +188,10 @@ export function PortalProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
       setUser(firebaseUser);
+      if (firebaseUser) {
+        setAuthError(null);
+        setAuthErrorCode(null);
+      }
       setIsAuthReady(true);
     });
     return () => unsubscribe();
@@ -331,10 +337,30 @@ export function PortalProvider({ children }: { children: ReactNode }) {
 
   const signInWithGoogle = useCallback(async () => {
     setAuthError(null);
+    setAuthErrorCode(null);
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (error) {
-      const msg = error instanceof Error ? error.message : 'Google Sign-In failed.';
+      const code =
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        typeof (error as { code?: unknown }).code === 'string'
+          ? (error as { code: string }).code
+          : null;
+      setAuthErrorCode(code);
+
+      let msg = error instanceof Error ? error.message : 'Google Sign-In failed.';
+      if (code === 'auth/unauthorized-domain') {
+        msg =
+          'This domain is not yet listed in Firebase Authentication Authorized domains for Google Sign-In.';
+      } else if (code === 'auth/popup-blocked') {
+        msg =
+          'Your browser blocked the Google Sign-In popup. Please allow popups for this site and try again.';
+      } else if (code === 'auth/popup-closed-by-user') {
+        msg = 'The Google Sign-In window was closed before authentication completed.';
+      }
+
       setAuthError(msg);
       notify('error', msg);
     }
@@ -549,6 +575,7 @@ export function PortalProvider({ children }: { children: ReactNode }) {
         isSavingContent,
         isSavingOwnerConfig,
         authError,
+        authErrorCode,
         signInWithGoogle,
         signOutUser,
         publishSiteContent,
