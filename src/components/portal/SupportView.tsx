@@ -139,7 +139,7 @@ export function SupportView() {
         <h1 className="font-display text-3xl font-bold tracking-tight text-[#F8FAFC]">
           Dedicated Application Support
         </h1>
-        <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B] font-mono tabular-nums">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#64748B] font-mono tabular-nums leading-relaxed">
           <BrandLogo className="h-7 w-auto" />
           <span aria-hidden="true">·</span>
           <span>{OWNER_EMAIL}</span>
@@ -254,8 +254,8 @@ export function SupportView() {
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-[#1E293B] flex items-center justify-between">
-                <span className="text-[11px] text-[#64748B]">
+              <div className="pt-3 border-t border-[#1E293B] flex flex-wrap items-center justify-between gap-3">
+                <span className="text-[11px] text-[#64748B] leading-relaxed flex-1 min-w-[200px]">
                   Target response: {siteContent.supportSla}
                 </span>
                 <button
@@ -367,8 +367,9 @@ export function SupportView() {
             <h3 className="font-display text-sm font-semibold text-[#F8FAFC]">
               Direct Studio Email
             </h3>
-            <p className="text-xs text-[#94A3B8] leading-relaxed">
-              {siteContent.operatingHours} · {siteContent.supportSla}
+            <p className="text-xs text-[#94A3B8] leading-relaxed space-y-1">
+              <span className="block">{siteContent.operatingHours}</span>
+              <span className="block text-[#CBD5E1]">{siteContent.supportSla}</span>
             </p>
             <div className="text-xs font-mono text-[#22D3EE] flex items-center gap-1.5">
               <Mail className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />

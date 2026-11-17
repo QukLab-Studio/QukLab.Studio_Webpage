@@ -373,7 +373,7 @@ export function AdminPortalView() {
           }`}
         >
           <Inbox className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Support &amp; Data Tickets</span>
+          <span>Support &amp; Data Requests</span>
           <span className="font-mono tabular-nums text-[11px] opacity-85">
             (
             {supportTickets.filter((t) => t.status !== 'resolved').length +
@@ -1037,9 +1037,20 @@ export function AdminPortalView() {
         </form>
       )}
 
-      {/* TAB 3: Support & Data Governance Tickets Inbox */}
+      {/* TAB 3: Support & Data Governance Inbox */}
       {activeTab === 'tickets' && (
         <div className="space-y-8">
+          <div className="rounded-xl border border-[#1E293B] bg-[#0F172A] px-5 py-4 text-xs text-[#94A3B8] flex flex-wrap items-center justify-between gap-2">
+            <span>
+              Public <strong className="text-[#F8FAFC]">#contact</strong> inquiries operate with zero
+              database storage and dispatch directly by email to{' '}
+              <span className="font-mono text-[#22D3EE]">{OWNER_EMAIL}</span>.
+            </span>
+            <a href="#contact" className="text-[#22D3EE] font-medium hover:underline">
+              View Contact Us Page &rarr;
+            </a>
+          </div>
+
           {/* Support Tickets */}
           <section className="rounded-xl border border-[#1E293B] bg-[#0F172A] p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">

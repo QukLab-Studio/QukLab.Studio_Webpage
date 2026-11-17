@@ -205,6 +205,14 @@ export function PortalProvider({ children }: { children: ReactNode }) {
           return;
         }
         const data = snapshot.data() as Partial<SiteContent>;
+        const resolvedHours =
+          !data.operatingHours || data.operatingHours === 'Monday – Friday · 09:00 – 18:00 PST'
+            ? DEFAULT_SITE_CONTENT.operatingHours
+            : data.operatingHours;
+        const resolvedSla =
+          !data.supportSla || data.supportSla === 'Response within 2 business days'
+            ? DEFAULT_SITE_CONTENT.supportSla
+            : data.supportSla;
         setSiteContent({
           heroPrefix: data.heroPrefix ?? DEFAULT_SITE_CONTENT.heroPrefix,
           heroHighlight: data.heroHighlight ?? DEFAULT_SITE_CONTENT.heroHighlight,
@@ -213,8 +221,8 @@ export function PortalProvider({ children }: { children: ReactNode }) {
           flagshipPlatforms: data.flagshipPlatforms ?? DEFAULT_SITE_CONTENT.flagshipPlatforms,
           flagshipSummary: data.flagshipSummary ?? DEFAULT_SITE_CONTENT.flagshipSummary,
           effectiveDate: data.effectiveDate ?? DEFAULT_SITE_CONTENT.effectiveDate,
-          operatingHours: data.operatingHours ?? DEFAULT_SITE_CONTENT.operatingHours,
-          supportSla: data.supportSla ?? DEFAULT_SITE_CONTENT.supportSla,
+          operatingHours: resolvedHours,
+          supportSla: resolvedSla,
           faqs: Array.isArray(data.faqs) ? (data.faqs as FaqItem[]) : DEFAULT_SITE_CONTENT.faqs,
         });
       },

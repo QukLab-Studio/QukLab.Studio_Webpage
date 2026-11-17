@@ -88,10 +88,10 @@ export function PortalOverview() {
 
           <div className="pt-2 flex flex-wrap items-center gap-4">
             <a
-              href="#support"
+              href="#contact"
               className="px-5 py-2.5 text-sm font-semibold text-white bg-[#6366F1] hover:bg-[#4F46E5] rounded-lg transition-colors flex items-center gap-2 whitespace-nowrap shrink-0"
             >
-              <span>Contact App Support</span>
+              <span>Contact Us</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </a>
             <a

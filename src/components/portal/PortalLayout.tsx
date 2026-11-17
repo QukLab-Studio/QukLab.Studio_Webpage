@@ -9,6 +9,7 @@ export type PortalRoute =
   | '#data-deletion'
   | '#terms'
   | '#support'
+  | '#contact'
   | '#admin';
 
 interface PortalLayoutProps {
@@ -75,11 +76,11 @@ export function PortalLayout({ currentRoute, children }: PortalLayoutProps) {
             </a>
           ) : (
             <a
-              href="#support"
+              href="#contact"
               className="px-4 py-2 text-xs font-semibold text-white bg-[#6366F1] hover:bg-[#4F46E5] rounded-md transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6366F1]"
             >
               <Mail className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Contact Support</span>
+              <span>Contact Us</span>
             </a>
           )}
         </div>
@@ -104,6 +105,14 @@ export function PortalLayout({ currentRoute, children }: PortalLayoutProps) {
             </a>
           );
         })}
+        <a
+          href="#contact"
+          className={`whitespace-nowrap shrink-0 ${
+            currentRoute === '#contact' ? 'text-[#22D3EE]' : 'text-[#94A3B8] hover:text-[#F8FAFC]'
+          }`}
+        >
+          Contact Us
+        </a>
         {isAuthorizedOwner && (
           <a
             href="#admin"
@@ -127,7 +136,7 @@ export function PortalLayout({ currentRoute, children }: PortalLayoutProps) {
           <div className="flex flex-wrap items-center gap-1.5">
             <span>&copy; 2026</span>
             <BrandLogo className="h-8 w-auto" />
-            <span>· Independent Mobile Software Studio ·</span>
+            <span>· Independent Software Studio (Republic of Singapore) ·</span>
             <a
               href="mailto:quklab.studio@gmail.com"
               className="text-[#94A3B8] hover:text-[#F8FAFC] underline-offset-2 hover:underline"
@@ -147,6 +156,9 @@ export function PortalLayout({ currentRoute, children }: PortalLayoutProps) {
             </a>
             <a href="#support" className="hover:text-[#F8FAFC] whitespace-nowrap">
               Support
+            </a>
+            <a href="#contact" className="hover:text-[#F8FAFC] whitespace-nowrap">
+              Contact Us
             </a>
             {isAuthorizedOwner ? (
               <a href="#admin" className="text-[#22D3EE] hover:underline whitespace-nowrap">

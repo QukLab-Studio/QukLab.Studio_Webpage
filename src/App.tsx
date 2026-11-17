@@ -6,6 +6,7 @@ import { PrivacyPolicyView } from './components/portal/PrivacyPolicyView';
 import { TermsView } from './components/portal/TermsView';
 import { DataGovernanceView } from './components/portal/DataGovernanceView';
 import { SupportView } from './components/portal/SupportView';
+import { ContactUsView } from './components/portal/ContactUsView';
 import { AdminPortalView } from './components/portal/AdminPortalView';
 
 type ResolvedRoute = PortalRoute | 'not-found';
@@ -29,6 +30,9 @@ function parseHashRoute(rawHash: string): ResolvedRoute {
   }
   if (normalized === '/support') {
     return '#support';
+  }
+  if (normalized === '/contact' || normalized === '/contact-us') {
+    return '#contact';
   }
   if (normalized === '/admin') {
     return '#admin';
@@ -61,6 +65,7 @@ function PortalRouter() {
       {route === '#terms' && <TermsView />}
       {route === '#data-deletion' && <DataGovernanceView />}
       {route === '#support' && <SupportView />}
+      {route === '#contact' && <ContactUsView />}
       {route === '#admin' && <AdminPortalView />}
       {route === 'not-found' && (
         <div className="max-w-lg py-16 space-y-4">

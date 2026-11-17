@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowLeft, Check, Copy } from 'lucide-react';
 import { usePortal } from '../../context/PortalContext';
+import { OWNER_EMAIL } from '../../lib/siteContent';
 import { BrandLogo } from './BrandLogo';
 
 export function TermsView() {
@@ -58,6 +59,8 @@ export function TermsView() {
         <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B] font-mono tabular-nums">
           <BrandLogo className="h-7 w-auto" />
           <span aria-hidden="true">·</span>
+          <span>Republic of Singapore</span>
+          <span aria-hidden="true">·</span>
           <span>Effective {siteContent.effectiveDate}</span>
           <span aria-hidden="true">·</span>
           <span>{siteContent.flagshipPlatforms}</span>
@@ -66,23 +69,36 @@ export function TermsView() {
 
       <section className="space-y-3">
         <h2 className="font-display text-lg font-semibold text-[#F8FAFC]">
-          1. Acceptance &amp; Platform Terms
+          1. Acknowledgment &amp; Scope of License
         </h2>
         <p className="text-sm text-[#CBD5E1] leading-relaxed">
-          By downloading, installing, or using {siteContent.flagshipName} or any application
-          published by QukLab.Studio, you agree to these Terms of Service alongside the Google Play
-          Terms of Service or Apple Licensed Application End User License Agreement, as applicable.
+          These Terms of Service and End-User License Agreement (&ldquo;Agreement&rdquo;) constitute
+          a binding legal contract solely between you and{' '}
+          <strong className="text-[#F8FAFC]">QukLab.Studio</strong> (Republic of Singapore), and NOT
+          with Apple Inc. (&ldquo;Apple&rdquo;) or Google LLC (&ldquo;Google&rdquo;). By downloading
+          or using <strong className="text-[#F8FAFC]">{siteContent.flagshipName}</strong> or any
+          QukLab.Studio release, you receive a limited, non-exclusive, non-transferable, revocable
+          license to use the software on devices you own or control, subject to the Google Play
+          Terms of Service or the Usage Rules in the Apple Media Services Terms and Conditions
+          (including Family Sharing / volume purchasing where permitted). You agree not to
+          reverse-engineer, decompile, circumvent security gates, or automate abusive traffic against
+          our services.
         </p>
       </section>
 
       <section className="space-y-3 pt-6 border-t border-[#1E293B]">
         <h2 className="font-display text-lg font-semibold text-[#F8FAFC]">
-          2. Software License &amp; Acceptable Use
+          2. Situational Intelligence &amp; Safety Advisory Disclaimer
         </h2>
         <p className="text-sm text-[#CBD5E1] leading-relaxed">
-          QukLab.Studio grants you a personal, non-exclusive, non-transferable, revocable license to
-          use our mobile applications for lawful personal or commercial utility tasks. You agree not
-          to decompile, disrupt API endpoints, or automate abusive traffic against our services.
+          Situational risk feeds, 2D hazard maps, 3D globe overlays, and travel advisories presented
+          in <strong className="text-[#F8FAFC]">{siteContent.flagshipName}</strong> are
+          informational decision-support tools compiled from third-party and automated telemetry
+          sources that may experience delays or omissions. They are{' '}
+          <strong className="text-[#F8FAFC]">NOT</strong> official government civil defense
+          warnings, emergency dispatch systems, aviation/maritime navigation aids, or life-safety
+          instruments. Always obey local authorities and contact official emergency services
+          (911 / 999 / 112) in urgent situations.
         </p>
       </section>
 
@@ -91,31 +107,96 @@ export function TermsView() {
           3. AI-Assisted Features Disclaimer
         </h2>
         <p className="text-sm text-[#CBD5E1] leading-relaxed">
-          AI-generated summaries, alerts, or drafts are provided as informational productivity aids.
-          You are responsible for verifying critical information before relying on outputs for
-          safety, legal, medical, or financial decisions.
+          AI-generated summaries, alerts, or drafts are provided strictly as informational
+          productivity aids. Automated outputs may contain inaccuracies; you remain solely responsible
+          for independently verifying critical facts before relying on them for personal safety,
+          travel routing, legal, medical, or financial decisions.
         </p>
       </section>
 
       <section className="space-y-3 pt-6 border-t border-[#1E293B]">
         <h2 className="font-display text-lg font-semibold text-[#F8FAFC]">
-          4. Subscriptions, Billing &amp; Refunds
+          4. Maintenance, Support &amp; Product Claims
         </h2>
         <p className="text-sm text-[#CBD5E1] leading-relaxed">
-          In-app purchases and recurring subscriptions are billed through Google Play or Apple App
-          Store. Subscriptions renew automatically unless cancelled at least 24 hours before the end
-          of the active billing cycle inside your store account settings.
+          QukLab.Studio—not Apple or Google—is solely responsible for providing maintenance and
+          technical support for our applications via our{' '}
+          <a href="#support" className="text-[#22D3EE] hover:underline">
+            Dedicated Application Support
+          </a>{' '}
+          portal and{' '}
+          <a href={`mailto:${OWNER_EMAIL}`} className="text-[#22D3EE] hover:underline">
+            {OWNER_EMAIL}
+          </a>
+          . You acknowledge that Apple and Google have zero obligation to furnish maintenance or
+          support services. QukLab.Studio (not Apple) is responsible for addressing any end-user or
+          third-party claims relating to the Licensed Application, including product liability,
+          regulatory or consumer protection claims, and privacy compliance governed by our{' '}
+          <a href="#privacy-policy" className="text-[#22D3EE] hover:underline">
+            Privacy Policy
+          </a>
+          .
         </p>
       </section>
 
       <section className="space-y-3 pt-6 border-t border-[#1E293B]">
         <h2 className="font-display text-lg font-semibold text-[#F8FAFC]">
-          5. Contact &amp; Notices
+          5. Subscriptions, Auto-Renewal &amp; Refunds
         </h2>
         <p className="text-sm text-[#CBD5E1] leading-relaxed">
-          Legal inquiries and notices may be sent to{' '}
-          <a href="mailto:quklab.studio@gmail.com" className="text-[#22D3EE] hover:underline">
-            quklab.studio@gmail.com
+          In-app purchases and recurring subscriptions are billed and managed directly through Google
+          Play Billing or Apple In-App Purchase. Subscriptions automatically renew at the disclosed
+          rate unless cancelled at least 24 hours before the end of the active billing period in
+          your Google Play or Apple Account Settings. Unused portions of any free trial forfeit upon
+          purchasing a paid plan. Refund requests are processed under the applicable Google Play or
+          Apple App Store refund policies.
+        </p>
+      </section>
+
+      <section className="space-y-3 pt-6 border-t border-[#1E293B]">
+        <h2 className="font-display text-lg font-semibold text-[#F8FAFC]">
+          6. Disclaimer of Warranties &amp; Limitation of Liability
+        </h2>
+        <p className="text-sm text-[#CBD5E1] leading-relaxed">
+          To the maximum extent permitted by applicable law, all QukLab.Studio software and web
+          services are provided &ldquo;AS IS&rdquo; and &ldquo;AS AVAILABLE&rdquo; without
+          warranties of merchantability, fitness for a particular purpose, or uninterrupted telemetry
+          availability. For iOS purchases, if the application fails to conform to any applicable
+          warranty not disclaimed by law, you may notify Apple for a refund of the purchase price,
+          and to the maximum extent permitted by law Apple bears no other warranty obligation. In no
+          event shall QukLab.Studio be liable for indirect, incidental, consequential, or lost-profit
+          damages arising from software use, except where statutory liability cannot be excluded
+          under mandatory consumer law.
+        </p>
+      </section>
+
+      <section className="space-y-3 pt-6 border-t border-[#1E293B]">
+        <h2 className="font-display text-lg font-semibold text-[#F8FAFC]">
+          7. Intellectual Property &amp; Export Compliance
+        </h2>
+        <p className="text-sm text-[#CBD5E1] leading-relaxed">
+          In the event of any third-party claim that a QukLab.Studio application infringes
+          intellectual property rights, QukLab.Studio (not Apple or Google) is solely responsible for
+          investigating, defending, settling, and discharging such claim. You represent and warrant
+          that you are not located in a jurisdiction subject to U.S. or Singapore government
+          embargo and are not listed on any prohibited or restricted party list.
+        </p>
+      </section>
+
+      <section className="space-y-3 pt-6 border-t border-[#1E293B]">
+        <h2 className="font-display text-lg font-semibold text-[#F8FAFC]">
+          8. Apple Third-Party Beneficiary, Governing Law &amp; Notices
+        </h2>
+        <p className="text-sm text-[#CBD5E1] leading-relaxed">
+          For iOS applications, Apple Inc. and Apple&apos;s subsidiaries are third-party
+          beneficiaries of this Agreement, and upon your acceptance of these terms, Apple will have
+          the right (and will be deemed to have accepted the right) to enforce this Agreement against
+          you as a third-party beneficiary. This Agreement is governed by and construed in accordance
+          with the laws of the <strong className="text-[#F8FAFC]">Republic of Singapore</strong>,
+          without prejudice to mandatory consumer protection rights applicable in your country of
+          residence. Legal notices may be directed to{' '}
+          <a href={`mailto:${OWNER_EMAIL}`} className="text-[#22D3EE] hover:underline">
+            {OWNER_EMAIL}
           </a>
           .
         </p>

@@ -29,14 +29,20 @@ const RETENTION_SCHEDULE = [
     deletion: 'Immediate via OS App Settings',
   },
   {
+    category: 'General Contact Us Drafts (#contact)',
+    storage: 'Browser Memory Only (No Server DB)',
+    retention: '0 days (Never saved to database)',
+    deletion: 'Cleared via "Clear or Another Inquiry"',
+  },
+  {
     category: 'AI Inference Payloads',
     storage: 'Encrypted TLS Transit',
     retention: 'Transient (0 days retained by studio)',
     deletion: 'Not persisted after response',
   },
   {
-    category: 'Support Email & Ticket Metadata',
-    storage: 'Studio Support Inbox',
+    category: 'Support & Deletion Request Metadata',
+    storage: 'Encrypted Google Cloud Firestore',
     retention: 'Up to 180 days post-resolution',
     deletion: 'Within 7 business days upon request',
   },
@@ -159,6 +165,8 @@ export function DataGovernanceView() {
         </h1>
         <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B] font-mono tabular-nums">
           <BrandLogo className="h-7 w-auto" />
+          <span aria-hidden="true">·</span>
+          <span>Republic of Singapore</span>
           <span aria-hidden="true">·</span>
           <span>Effective {siteContent.effectiveDate}</span>
           <span aria-hidden="true">·</span>

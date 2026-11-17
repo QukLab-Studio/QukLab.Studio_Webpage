@@ -57,8 +57,8 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   flagshipSummary:
     'Real-time situational safety and travel risk intelligence built with local-first device storage, transient encrypted AI summaries, and zero third-party ad brokerage.',
   effectiveDate: 'November 16, 2026',
-  operatingHours: 'Monday – Friday · 09:00 – 18:00 PST',
-  supportSla: 'Response within 2 business days',
+  operatingHours: 'Monday – Friday · 09:00 – 18:00 PST · Closed on Public Holidays',
+  supportSla: 'Response within 3 business days (not inclusive of Weekends & public holidays)',
   faqs: [
     {
       question: 'How do I delete my account or application data?',
@@ -148,18 +148,28 @@ export function generateStaticComplianceHtml(
       html: shell(
         'Privacy Policy',
         `<h1>Privacy Policy</h1>
-<p class="meta">QukLab.Studio &middot; Effective ${effective} &middot; Flagship App: ${flagship}</p>
+<p class="meta">QukLab.Studio (Republic of Singapore) &middot; Effective ${effective} &middot; Flagship App: ${flagship}</p>
 <section>
-  <h2>1. Scope &amp; Studio Commitment</h2>
-  <p>QukLab.Studio builds high-utility mobile applications for Android and iOS, including ${flagship}. Core preferences remain local-first on your device with zero third-party data brokerage.</p>
+  <h2>1. Scope &amp; Data Controller</h2>
+  <p>QukLab.Studio, an independent software studio operating in the Republic of Singapore (&ldquo;we&rdquo;, &ldquo;our&rdquo;, or &ldquo;us&rdquo;), acts as the Data Controller for ${flagship} and companion Android, iOS, and web services. Privacy inquiries may be sent to <a href="mailto:${OWNER_EMAIL}">${OWNER_EMAIL}</a>.</p>
 </section>
 <section>
-  <h2>2. Information Processed</h2>
+  <h2>2. Categories of Information &amp; Legal Bases</h2>
   <ul>
-    <li><strong>Local Application State:</strong> Saved settings and user preferences stay on-device unless explicitly exported.</li>
-    <li><strong>On-Demand AI Processing:</strong> Only user-initiated inputs are transmitted over encrypted TLS connections.</li>
-    <li><strong>Support Requests:</strong> Messages sent to <a href="mailto:${OWNER_EMAIL}">${OWNER_EMAIL}</a> are retained only to resolve your request.</li>
+    <li><strong>Local Application State:</strong> Preferences and saved utilities remain on your device unless you explicitly trigger an export or cloud sync action.</li>
+    <li><strong>On-Demand AI Processing &amp; Third-Party AI Providers:</strong> AI workflows execute solely upon your explicit action. Only active prompt inputs are sent over encrypted HTTPS/TLS to vetted AI inference providers strictly to return your requested output—never for ad brokerage or unconsented advertising profiles.</li>
+    <li><strong>Optional Device Permissions:</strong> If enabled in ${flagship}, approximate/precise location or push notifications operate only after runtime OS consent to deliver localized situational alerts and can be revoked anytime in device settings.</li>
+    <li><strong>General Contact Us Inquiries (Zero Database Retention):</strong> Inquiries prepared on our Contact Us page stay exclusively in browser memory for direct email dispatch and are never saved to a web database.</li>
+    <li><strong>Support &amp; Data Governance Requests:</strong> Formal support tickets and data deletion/export requests are logged in encrypted cloud storage strictly to fulfill your request under legitimate interest and legal compliance.</li>
   </ul>
+</section>
+<section>
+  <h2>3. Retention Windows &amp; Deletion</h2>
+  <p>Contact Us drafts remain in browser memory only (0 days retained). Transient AI inference payloads are discarded immediately after generation. Support and deletion logs are retained up to 180 days post-resolution or erased within 7 business days of a verified deletion request.</p>
+</section>
+<section>
+  <h2>4. Zero Data Brokerage, Children &amp; Global Privacy Rights</h2>
+  <p>We never sell personal data. Our apps are not directed toward children under 13 (or local digital consent age). Users retain access, correction, portability, consent withdrawal, and deletion rights under Singapore PDPA, EU/UK GDPR, and CCPA/CPRA.</p>
 </section>`,
       ),
     };
@@ -172,12 +182,13 @@ export function generateStaticComplianceHtml(
       html: shell(
         'User Data Governance & Deletion',
         `<h1>User Data Governance &amp; Account Deletion</h1>
-<p class="meta">QukLab.Studio &middot; Effective ${effective} &middot; Google Play Data Safety &amp; Apple App Store 5.1.1(v)</p>
+<p class="meta">QukLab.Studio (Republic of Singapore) &middot; Effective ${effective} &middot; Google Play Data Safety &amp; Apple App Store 5.1.1(v)</p>
 <section>
   <h2>How to Delete Your Data</h2>
   <ol>
-    <li><strong>On-Device Storage:</strong> Clear application storage or uninstall ${flagship} from your device settings.</li>
-    <li><strong>Cloud &amp; Support Records:</strong> Email <a href="mailto:${OWNER_EMAIL}?subject=Data%20Deletion%20Request">${OWNER_EMAIL}</a> with your application name and account identifier.</li>
+    <li><strong>On-Device Storage:</strong> Clear application storage or uninstall ${flagship} from your Android or iOS device settings.</li>
+    <li><strong>General Contact Us Drafts:</strong> Not stored on any server; click Clear or Another Inquiry in-browser to wipe local draft state immediately.</li>
+    <li><strong>Cloud &amp; Support Records:</strong> Email <a href="mailto:${OWNER_EMAIL}?subject=Data%20Deletion%20Request">${OWNER_EMAIL}</a> with your application name and account or ticket reference. Verified requests are completed within 7 business days.</li>
   </ol>
 </section>`,
       ),
@@ -190,15 +201,23 @@ export function generateStaticComplianceHtml(
       title: 'Terms of Service & EULA',
       html: shell(
         'Terms of Service & EULA',
-        `<h1>Terms of Service &amp; EULA</h1>
-<p class="meta">QukLab.Studio &middot; Effective ${effective} &middot; Android &amp; iOS</p>
+        `<h1>Terms of Service &amp; End-User License Agreement (EULA)</h1>
+<p class="meta">QukLab.Studio (Republic of Singapore) &middot; Effective ${effective} &middot; Android &amp; iOS</p>
 <section>
-  <h2>1. Software License</h2>
-  <p>QukLab.Studio grants you a revocable, non-exclusive license to use ${flagship} and companion utilities in accordance with Google Play and Apple App Store terms.</p>
+  <h2>1. Acknowledgment &amp; Scope of License</h2>
+  <p>This Agreement is strictly between you and QukLab.Studio, not Apple Inc. or Google LLC. QukLab.Studio grants a limited, personal, non-exclusive, non-transferable, revocable license to use ${flagship} on devices you own or control under Apple Media Services Terms &amp; Conditions and Google Play Terms of Service.</p>
 </section>
 <section>
-  <h2>2. Subscriptions &amp; Billing</h2>
-  <p>Optional paid subscriptions are managed directly through Google Play Billing or Apple In-App Purchase.</p>
+  <h2>2. Situational Safety &amp; AI Output Disclaimers</h2>
+  <p>${flagship} situational feeds, maps, and AI-assisted summaries are informational decision-support tools only. They are NOT official government civil defense warnings, maritime/aviation navigation instruments, or substitutes for emergency services (911/999/112).</p>
+</section>
+<section>
+  <h2>3. Maintenance, Support, IP &amp; Product Claims</h2>
+  <p>QukLab.Studio (<a href="mailto:${OWNER_EMAIL}">${OWNER_EMAIL}</a>) is solely responsible for app maintenance, support, warranties not disclaimed by law, consumer/regulatory compliance, and third-party intellectual property claims. Apple and Google bear no maintenance or liability obligations. Apple Inc. and its subsidiaries are third-party beneficiaries of this EULA for iOS releases.</p>
+</section>
+<section>
+  <h2>4. Subscriptions, Liability Limitation &amp; Governing Law</h2>
+  <p>Subscriptions auto-renew via Google Play or Apple In-App Purchase unless cancelled at least 24 hours before renewal. Software is provided &ldquo;AS IS&rdquo; to the maximum extent permitted by Republic of Singapore law without waiving non-excludable consumer protections. Governed by the laws of the Republic of Singapore.</p>
 </section>`,
       ),
     };
@@ -210,10 +229,10 @@ export function generateStaticComplianceHtml(
     html: shell(
       'Application Support',
       `<h1>Application Support</h1>
-<p class="meta">QukLab.Studio &middot; ${hours} &middot; ${sla}</p>
+<p class="meta">QukLab.Studio (Republic of Singapore)<br />${hours}<br />${sla}</p>
 <section>
   <h2>Direct Maintainer Support</h2>
-  <p>For assistance with ${flagship} or any QukLab.Studio release on Android or iOS, write to <a href="mailto:${OWNER_EMAIL}">${OWNER_EMAIL}</a>.</p>
+  <p>QukLab.Studio is solely responsible for technical support and maintenance for ${flagship} on Android and iOS. Write to <a href="mailto:${OWNER_EMAIL}">${OWNER_EMAIL}</a>.</p>
 </section>`,
     ),
   };
@@ -292,4 +311,29 @@ export function buildMailtoUrl(params: {
   if (params.body) parts.push(`body=${encodeURIComponent(params.body)}`);
   return `mailto:${recipient}${parts.length > 0 ? `?${parts.join('&')}` : ''}`;
 }
+
+export const INQUIRY_TYPES = [
+  'Partnership & Collaboration',
+  'Enterprise / RiskRadar Licensing',
+  'Custom AI & Product Inquiry',
+  'Press & Media',
+  'General Question',
+] as const;
+
+export interface PreparedContactInquiry {
+  referenceId: string;
+  name: string;
+  organization: string;
+  inquiryType: string;
+  email: string;
+  message: string;
+}
+
+export const INQUIRY_LIMITS = {
+  name: 120,
+  organization: 120,
+  inquiryType: 80,
+  email: 160,
+  message: 2000,
+} as const;
 
