@@ -62,3 +62,10 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #334155;
 }
+/* Hide floating Netlify badge */
+body > iframe[style*="position: fixed"][style*="bottom"],
+iframe[src*="netlify"] {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
