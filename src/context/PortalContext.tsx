@@ -213,11 +213,15 @@ export function PortalProvider({ children }: { children: ReactNode }) {
           !data.supportSla || data.supportSla === 'Response within 2 business days'
             ? DEFAULT_SITE_CONTENT.supportSla
             : data.supportSla;
+        const resolvedFlagshipName =
+          !data.flagshipName || data.flagshipName === 'RiskRadar Global'
+            ? DEFAULT_SITE_CONTENT.flagshipName
+            : data.flagshipName;
         setSiteContent({
           heroPrefix: data.heroPrefix ?? DEFAULT_SITE_CONTENT.heroPrefix,
           heroHighlight: data.heroHighlight ?? DEFAULT_SITE_CONTENT.heroHighlight,
           heroDescription: data.heroDescription ?? DEFAULT_SITE_CONTENT.heroDescription,
-          flagshipName: data.flagshipName ?? DEFAULT_SITE_CONTENT.flagshipName,
+          flagshipName: resolvedFlagshipName,
           flagshipPlatforms: data.flagshipPlatforms ?? DEFAULT_SITE_CONTENT.flagshipPlatforms,
           flagshipSummary: data.flagshipSummary ?? DEFAULT_SITE_CONTENT.flagshipSummary,
           effectiveDate: data.effectiveDate ?? DEFAULT_SITE_CONTENT.effectiveDate,
@@ -256,8 +260,14 @@ export function PortalProvider({ children }: { children: ReactNode }) {
           playPrivacyChecked: Boolean(data.playPrivacyChecked),
           playDeletionChecked: Boolean(data.playDeletionChecked),
           appleSupportChecked: Boolean(data.appleSupportChecked),
-          androidPackageId: data.androidPackageId ?? DEFAULT_OWNER_CONFIG.androidPackageId,
-          iosBundleId: data.iosBundleId ?? DEFAULT_OWNER_CONFIG.iosBundleId,
+          androidPackageId:
+            !data.androidPackageId || data.androidPackageId === 'com.quklab.riskradarglobal'
+              ? DEFAULT_OWNER_CONFIG.androidPackageId
+              : data.androidPackageId,
+          iosBundleId:
+            !data.iosBundleId || data.iosBundleId === 'com.quklab.riskradarglobal'
+              ? DEFAULT_OWNER_CONFIG.iosBundleId
+              : data.iosBundleId,
           notes: data.notes ?? '',
         });
       },

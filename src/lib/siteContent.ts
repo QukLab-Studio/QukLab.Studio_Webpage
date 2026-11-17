@@ -52,7 +52,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   heroHighlight: 'Red Dot',
   heroDescription:
     'QukLab.Studio is an independent AI-first software development studio crafting high-utility mobile applications for Android and iOS. This portal provides verified legal policies, user data governance, and dedicated application support required by Google Play and the Apple App Store.',
-  flagshipName: 'RiskRadar Global',
+  flagshipName: 'GeoVigil',
   flagshipPlatforms: 'Android & iOS',
   flagshipSummary:
     'Real-time situational safety and travel risk intelligence built with local-first device storage, transient encrypted AI summaries, and zero third-party ad brokerage.',
@@ -88,8 +88,8 @@ export const DEFAULT_OWNER_CONFIG: OwnerConsoleConfig = {
   playPrivacyChecked: true,
   playDeletionChecked: true,
   appleSupportChecked: true,
-  androidPackageId: 'com.quklab.riskradarglobal',
-  iosBundleId: 'com.quklab.riskradarglobal',
+  androidPackageId: 'com.quklab.geovigil',
+  iosBundleId: 'com.quklab.geovigil',
   notes: '',
 };
 
@@ -314,7 +314,7 @@ export function buildMailtoUrl(params: {
 
 export const INQUIRY_TYPES = [
   'Partnership & Collaboration',
-  'Enterprise / RiskRadar Licensing',
+  'Enterprise / GeoVigil Licensing',
   'Custom AI & Product Inquiry',
   'Press & Media',
   'General Question',

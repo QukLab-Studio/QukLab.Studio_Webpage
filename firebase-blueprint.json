@@ -23,7 +23,7 @@
         "flagshipName": {
           "type": "string",
           "maxLength": 120,
-          "description": "Flagship mobile application name (e.g. RiskRadar Global)."
+          "description": "Flagship mobile application name (e.g. GeoVigil)."
         },
         "flagshipPlatforms": {
           "type": "string",
