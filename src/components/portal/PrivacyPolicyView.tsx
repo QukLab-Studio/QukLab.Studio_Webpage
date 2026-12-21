@@ -57,7 +57,7 @@ export function PrivacyPolicyView() {
           Privacy Policy
         </h1>
         <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B] font-mono tabular-nums">
-          <BrandLogo className="h-7 w-auto" />
+          <BrandLogo className="h-8 sm:h-9 w-auto" />
           <span aria-hidden="true">·</span>
           <span>Republic of Singapore</span>
           <span aria-hidden="true">·</span>

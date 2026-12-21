@@ -38,7 +38,7 @@ export function PortalLayout({ currentRoute, children }: PortalLayoutProps) {
           aria-label="QukLab.Studio Home"
           className="inline-flex items-center whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6366F1] rounded"
         >
-          <BrandLogo className="h-14 sm:h-16 w-auto" />
+          <BrandLogo className="h-11 sm:h-12 w-auto" />
         </a>
 
         {/* Zone 2: Concise single-line hash navigation links */}
@@ -135,7 +135,7 @@ export function PortalLayout({ currentRoute, children }: PortalLayoutProps) {
         <div className="max-w-[1160px] mx-auto px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#64748B]">
           <div className="flex flex-wrap items-center gap-1.5">
             <span>&copy; 2026</span>
-            <BrandLogo className="h-8 w-auto" />
+            <BrandLogo className="h-8 sm:h-9 w-auto" />
             <span>· Independent Software Studio (Republic of Singapore) ·</span>
             <a
               href="mailto:quklab.studio@gmail.com"

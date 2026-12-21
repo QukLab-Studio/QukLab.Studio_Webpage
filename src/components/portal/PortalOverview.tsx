@@ -203,12 +203,12 @@ export function PortalOverview() {
           </div>
           <div>
             <a
-              href="https://geovigil.netlify.app"
+              href="https://geovigil-global.netlify.app/"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 text-xs font-mono text-[#22D3EE] hover:underline break-all"
             >
-              <span>https://geovigil.netlify.app</span>
+              <span>https://geovigil-global.netlify.app/</span>
               <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             </a>
           </div>
@@ -217,19 +217,19 @@ export function PortalOverview() {
         <div className="lg:col-span-6 grid grid-cols-2 gap-3.5 max-w-[500px] lg:ml-auto w-full">
           <figure className="rounded-lg border border-[#1E293B] bg-[#090D16] overflow-hidden">
             <img
-              src="/assets/aistudio/image_59376ee1.png"
-              alt="GeoVigil 2D hazard map and disaster legend view"
-              className="w-full aspect-[772/942] object-contain block"
+              src="/assets/aistudio/image_315f5bf1.png"
+              alt="GeoVigil 2D global map and hazard telemetry view"
+              className="w-full aspect-[772/1029] object-contain block"
             />
             <figcaption className="px-2.5 py-1.5 border-t border-[#1E293B] text-[11px] font-mono text-[#94A3B8] text-center">
-              2D Hazard Map
+              2D Global Map
             </figcaption>
           </figure>
           <figure className="rounded-lg border border-[#1E293B] bg-[#090D16] overflow-hidden">
             <img
-              src="/assets/aistudio/image_7b3f1b18.png"
-              alt="GeoVigil 3D interactive globe view"
-              className="w-full aspect-[773/942] object-contain block"
+              src="/assets/aistudio/image_5bbfdb82.png"
+              alt="GeoVigil 3D globe view and disaster legend panel"
+              className="w-full aspect-[771/1028] object-contain block"
             />
             <figcaption className="px-2.5 py-1.5 border-t border-[#1E293B] text-[11px] font-mono text-[#94A3B8] text-center">
               3D Globe View

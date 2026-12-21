@@ -119,7 +119,7 @@ export function ContactUsView() {
           Contact Us
         </h1>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#64748B] font-mono tabular-nums leading-relaxed">
-          <BrandLogo className="h-7 w-auto" />
+          <BrandLogo className="h-8 sm:h-9 w-auto" />
           <span aria-hidden="true">·</span>
           <span>Partnerships, Licensing &amp; General Inquiries</span>
           <span aria-hidden="true">·</span>
