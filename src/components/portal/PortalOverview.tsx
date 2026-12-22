@@ -203,12 +203,12 @@ export function PortalOverview() {
           </div>
           <div>
             <a
-              href="https://geovigil-global.netlify.app/"
+              href="https://geovigil.netlify.app/"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 text-xs font-mono text-[#22D3EE] hover:underline break-all"
             >
-              <span>https://geovigil-global.netlify.app/</span>
+              <span>https://geovigil.netlify.app/</span>
               <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             </a>
           </div>
