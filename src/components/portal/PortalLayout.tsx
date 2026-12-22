@@ -136,7 +136,7 @@ export function PortalLayout({ currentRoute, children }: PortalLayoutProps) {
           <div className="flex flex-wrap items-center gap-1.5">
             <span>&copy; 2026</span>
             <BrandLogo className="h-8 sm:h-9 w-auto" />
-            <span>· Independent Software Studio (Republic of Singapore) ·</span>
+            <span>· All Rights Reserved · Independent Software Studio (Republic of Singapore) ·</span>
             <a
               href="mailto:quklab.studio@gmail.com"
               className="text-[#94A3B8] hover:text-[#F8FAFC] underline-offset-2 hover:underline"

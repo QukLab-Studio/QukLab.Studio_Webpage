@@ -164,18 +164,28 @@ export function TermsView() {
           availability. For iOS purchases, if the application fails to conform to any applicable
           warranty not disclaimed by law, you may notify Apple for a refund of the purchase price,
           and to the maximum extent permitted by law Apple bears no other warranty obligation. In no
-          event shall QukLab.Studio be liable for indirect, incidental, consequential, or lost-profit
-          damages arising from software use, except where statutory liability cannot be excluded
-          under mandatory consumer law.
+          event shall QukLab.Studio, its developers, or its owners be liable for indirect,
+          incidental, special, consequential, or lost-profit damages arising from software or website
+          use. To the fullest extent permitted by Republic of Singapore law, QukLab.Studio&apos;s
+          aggregate liability for any claim shall not exceed the greater of the total fees paid by
+          you to QukLab.Studio in the twelve (12) months preceding the claim or SGD $50, except where
+          statutory liability cannot be excluded under mandatory consumer law.
         </p>
       </section>
 
       <section className="space-y-3 pt-6 border-t border-[#1E293B]">
         <h2 className="font-display text-lg font-semibold text-[#F8FAFC]">
-          7. Intellectual Property &amp; Export Compliance
+          7. Intellectual Property, Anti-Cloning &amp; Export Compliance
         </h2>
         <p className="text-sm text-[#CBD5E1] leading-relaxed">
-          In the event of any third-party claim that a QukLab.Studio application infringes
+          All rights, title, and interest in QukLab.Studio websites, source code, designs, visual
+          assets, logos, copy, and <strong className="text-[#F8FAFC]">{siteContent.flagshipName}</strong>{' '}
+          releases remain the exclusive proprietary property of QukLab.Studio (All Rights Reserved;
+          no open-source MIT or general redistribution license is granted). Unauthorized copying,
+          scraping, framing, mirroring, cloning, or distributing modified copies as official
+          QukLab.Studio products is strictly prohibited. QukLab.Studio bears zero responsibility or
+          liability for unofficial third-party copies, clones, or altered distributions. In the
+          event of any third-party claim that an official QukLab.Studio application infringes
           intellectual property rights, QukLab.Studio (not Apple or Google) is solely responsible for
           investigating, defending, settling, and discharging such claim. You represent and warrant
           that you are not located in a jurisdiction subject to U.S. or Singapore government
@@ -185,20 +195,37 @@ export function TermsView() {
 
       <section className="space-y-3 pt-6 border-t border-[#1E293B]">
         <h2 className="font-display text-lg font-semibold text-[#F8FAFC]">
-          8. Apple Third-Party Beneficiary, Governing Law &amp; Notices
+          8. Indemnification &amp; Third-Party Links
+        </h2>
+        <p className="text-sm text-[#CBD5E1] leading-relaxed">
+          To the extent permitted by applicable law, you agree to indemnify and hold harmless
+          QukLab.Studio, its developers, and its owners from third-party claims, damages, losses, and
+          reasonable legal expenses arising out of your misuse of the applications or website,
+          violation of this Agreement, infringement of third-party rights, or unauthorized copying
+          or redistribution of studio materials. External websites and third-party data feeds linked
+          from our portal or applications operate independently and are not warranted by
+          QukLab.Studio.
+        </p>
+      </section>
+
+      <section className="space-y-3 pt-6 border-t border-[#1E293B]">
+        <h2 className="font-display text-lg font-semibold text-[#F8FAFC]">
+          9. Apple Third-Party Beneficiary, Dispute Resolution &amp; Governing Law
         </h2>
         <p className="text-sm text-[#CBD5E1] leading-relaxed">
           For iOS applications, Apple Inc. and Apple&apos;s subsidiaries are third-party
           beneficiaries of this Agreement, and upon your acceptance of these terms, Apple will have
           the right (and will be deemed to have accepted the right) to enforce this Agreement against
-          you as a third-party beneficiary. This Agreement is governed by and construed in accordance
-          with the laws of the <strong className="text-[#F8FAFC]">Republic of Singapore</strong>,
-          without prejudice to mandatory consumer protection rights applicable in your country of
-          residence. Legal notices may be directed to{' '}
+          you as a third-party beneficiary. Before initiating any formal legal proceeding or dispute,
+          you or any external claimant agree to first send written notice (including any copyright,
+          trademark, or compliance concern) to{' '}
           <a href={`mailto:${OWNER_EMAIL}`} className="text-[#22D3EE] hover:underline">
             {OWNER_EMAIL}
-          </a>
-          .
+          </a>{' '}
+          and allow thirty (30) days for good-faith informal resolution. This Agreement is governed
+          by and construed in accordance with the laws of the{' '}
+          <strong className="text-[#F8FAFC]">Republic of Singapore</strong>, without prejudice to
+          mandatory consumer protection rights applicable in your country of residence.
         </p>
       </section>
     </article>

@@ -135,7 +135,7 @@ export function generateStaticComplianceHtml(
     <main class="container">
       ${bodyHtml}
       <section>
-        <p style="font-size:13px;color:#64748b;">&copy; 2026 QukLab.Studio &middot; ${OWNER_EMAIL}</p>
+        <p style="font-size:13px;color:#64748b;">&copy; 2026 QukLab.Studio &middot; All Rights Reserved &middot; ${OWNER_EMAIL}</p>
       </section>
     </main>
   </body>
@@ -202,7 +202,7 @@ export function generateStaticComplianceHtml(
       html: shell(
         'Terms of Service & EULA',
         `<h1>Terms of Service &amp; End-User License Agreement (EULA)</h1>
-<p class="meta">QukLab.Studio (Republic of Singapore) &middot; Effective ${effective} &middot; Android &amp; iOS</p>
+<p class="meta">QukLab.Studio (Republic of Singapore) &middot; All Rights Reserved &middot; Effective ${effective} &middot; Android &amp; iOS</p>
 <section>
   <h2>1. Acknowledgment &amp; Scope of License</h2>
   <p>This Agreement is strictly between you and QukLab.Studio, not Apple Inc. or Google LLC. QukLab.Studio grants a limited, personal, non-exclusive, non-transferable, revocable license to use ${flagship} on devices you own or control under Apple Media Services Terms &amp; Conditions and Google Play Terms of Service.</p>
@@ -212,12 +212,12 @@ export function generateStaticComplianceHtml(
   <p>${flagship} situational feeds, maps, and AI-assisted summaries are informational decision-support tools only. They are NOT official government civil defense warnings, maritime/aviation navigation instruments, or substitutes for emergency services (911/999/112).</p>
 </section>
 <section>
-  <h2>3. Maintenance, Support, IP &amp; Product Claims</h2>
-  <p>QukLab.Studio (<a href="mailto:${OWNER_EMAIL}">${OWNER_EMAIL}</a>) is solely responsible for app maintenance, support, warranties not disclaimed by law, consumer/regulatory compliance, and third-party intellectual property claims. Apple and Google bear no maintenance or liability obligations. Apple Inc. and its subsidiaries are third-party beneficiaries of this EULA for iOS releases.</p>
+  <h2>3. Maintenance, Support, IP &amp; Anti-Cloning</h2>
+  <p>All QukLab.Studio websites, source code, branding, visuals, and ${flagship} assets are proprietary (All Rights Reserved; no MIT or general redistribution license is granted). Unauthorized copying, scraping, mirroring, or cloning is prohibited, and QukLab.Studio bears zero responsibility for unofficial third-party copies. QukLab.Studio (<a href="mailto:${OWNER_EMAIL}">${OWNER_EMAIL}</a>) is solely responsible for official app maintenance, support, warranties not disclaimed by law, consumer/regulatory compliance, and third-party intellectual property claims. Apple Inc. and its subsidiaries are third-party beneficiaries of this EULA for iOS releases.</p>
 </section>
 <section>
-  <h2>4. Subscriptions, Liability Limitation &amp; Governing Law</h2>
-  <p>Subscriptions auto-renew via Google Play or Apple In-App Purchase unless cancelled at least 24 hours before renewal. Software is provided &ldquo;AS IS&rdquo; to the maximum extent permitted by Republic of Singapore law without waiving non-excludable consumer protections. Governed by the laws of the Republic of Singapore.</p>
+  <h2>4. Subscriptions, Liability Cap, Indemnification &amp; Dispute Resolution</h2>
+  <p>Subscriptions auto-renew via Google Play or Apple In-App Purchase unless cancelled at least 24 hours before renewal. Software is provided &ldquo;AS IS&rdquo; without warranties; aggregate liability is capped at the greater of fees paid in the prior 12 months or SGD $50 to the maximum extent permitted by Republic of Singapore law, without waiving mandatory consumer protections. You agree to indemnify QukLab.Studio, its developers, and owners against claims arising from misuse, unlawful conduct, or unauthorized redistribution. Before formal legal action, claimants must email <a href="mailto:${OWNER_EMAIL}">${OWNER_EMAIL}</a> and allow 30 days for good-faith informal resolution under Republic of Singapore law.</p>
 </section>`,
       ),
     };
