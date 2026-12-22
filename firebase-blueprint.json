@@ -28,7 +28,7 @@
         "flagshipPlatforms": {
           "type": "string",
           "maxLength": 120,
-          "description": "Supported platforms string (e.g. Android & iOS)."
+          "description": "Supported platforms string (e.g. Web & Android)."
         },
         "flagshipSummary": {
           "type": "string",
@@ -134,8 +134,8 @@
         },
         "platform": {
           "type": "string",
-          "enum": ["Android (Google Play)", "iOS (Apple App Store)"],
-          "description": "Target mobile platform."
+          "enum": ["Android (Google Play)", "Web"],
+          "description": "Target application platform."
         },
         "topic": {
           "type": "string",

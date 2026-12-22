@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { usePortal } from '../../context/PortalContext';
 import {
+  DEVELOPER_NAME,
   OWNER_EMAIL,
   TICKET_LIMITS,
   buildGmailComposeUrl,
@@ -23,10 +24,10 @@ import { BrandLogo } from './BrandLogo';
 
 const RETENTION_SCHEDULE = [
   {
-    category: 'On-Device App Preferences & Files',
-    storage: 'Local Device Storage',
-    retention: 'Until app uninstall or manual clear',
-    deletion: 'Immediate via OS App Settings',
+    category: 'GeoVigil Settings & Disclaimer Acknowledgment',
+    storage: 'Browser / Android Local Storage',
+    retention: 'Until cleared in browser/app or uninstalled',
+    deletion: 'Clear site storage or Android app data',
   },
   {
     category: 'General Contact Us Drafts (#contact)',
@@ -35,22 +36,16 @@ const RETENTION_SCHEDULE = [
     deletion: 'Cleared via "Clear or Another Inquiry"',
   },
   {
-    category: 'AI Inference Payloads',
-    storage: 'Encrypted TLS Transit',
-    retention: 'Transient (0 days retained by studio)',
-    deletion: 'Not persisted after response',
+    category: 'Support Tickets & Data Requests',
+    storage: 'Google Cloud Firestore',
+    retention: 'Up to 180 days after resolution',
+    deletion: 'Within 7 business days after email verification',
   },
   {
-    category: 'Support & Deletion Request Metadata',
-    storage: 'Encrypted Google Cloud Firestore',
-    retention: 'Up to 180 days post-resolution',
-    deletion: 'Within 7 business days upon request',
-  },
-  {
-    category: 'Store Crash & ANR Telemetry',
-    storage: 'Google Play / Apple Connect',
-    retention: 'Per platform developer console policy',
-    deletion: 'Opt-out via device privacy settings',
+    category: 'Hosting Provider Technical Logs',
+    storage: 'Netlify / Server Infrastructure',
+    retention: 'Per hosting provider log retention policy',
+    deletion: 'Automated server log rotation',
   },
 ];
 
@@ -110,7 +105,7 @@ export function DataGovernanceView() {
   const reqBody = submittedRequest
     ? `Reference: ${submittedRequest.requestId}\nRequest Type: ${
         submittedRequest.requestType === 'delete' ? 'Permanent Data Deletion' : 'Data Portability Export'
-      }\nApplication: ${submittedRequest.appName}\nAccount Email: ${submittedRequest.email}\nDetails: ${
+      }\nApplication: ${submittedRequest.appName}\nContact Email: ${submittedRequest.email}\nDetails: ${
         submittedRequest.details || 'N/A'
       }`
     : '';
@@ -139,40 +134,48 @@ export function DataGovernanceView() {
             <span>Back to Overview</span>
           </a>
 
-          {isAuthorizedOwner && (
-            <button
-              type="button"
-              onClick={handleCopyDirectUrl}
-              className="px-3 py-1.5 text-xs font-medium text-[#F8FAFC] bg-[#0F172A] border border-[#1E293B] hover:border-[#334155] rounded-md inline-flex items-center gap-1.5 cursor-pointer"
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href="/data-deletion.html"
+              className="px-3 py-1.5 text-xs font-medium text-[#CBD5E1] bg-[#0F172A] border border-[#1E293B] hover:border-[#334155] rounded-md"
             >
-              {copiedUrl ? (
-                <>
-                  <Check className="w-3.5 h-3.5 text-[#22C55E]" aria-hidden="true" />
-                  <span className="text-[#22C55E]">Copied URL</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Copy Direct URL</span>
-                </>
-              )}
-            </button>
-          )}
+              Standalone HTML
+            </a>
+            {isAuthorizedOwner && (
+              <button
+                type="button"
+                onClick={handleCopyDirectUrl}
+                className="px-3 py-1.5 text-xs font-medium text-[#F8FAFC] bg-[#0F172A] border border-[#1E293B] hover:border-[#334155] rounded-md inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                {copiedUrl ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-[#22C55E]" aria-hidden="true" />
+                    <span className="text-[#22C55E]">Copied URL</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Copy Direct URL</span>
+                  </>
+                )}
+              </button>
+            )}
+          </div>
         </div>
 
         <h1 className="font-display text-3xl font-bold tracking-tight text-[#F8FAFC]">
-          User Data Governance &amp; Account Deletion
+          User Data Governance &amp; Data Deletion
         </h1>
         <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B] font-mono tabular-nums">
           <BrandLogo className="h-8 sm:h-9 w-auto" />
+          <span aria-hidden="true">·</span>
+          <span>Developer: {DEVELOPER_NAME}</span>
           <span aria-hidden="true">·</span>
           <span>Republic of Singapore</span>
           <span aria-hidden="true">·</span>
           <span>Effective {siteContent.effectiveDate}</span>
           <span aria-hidden="true">·</span>
-          <span>Google Play Data Safety</span>
-          <span aria-hidden="true">·</span>
-          <span>Apple App Store 5.1.1(v)</span>
+          <span>{siteContent.flagshipPlatforms}</span>
         </div>
       </div>
 
@@ -207,15 +210,18 @@ export function DataGovernanceView() {
         </div>
       </section>
 
-      {/* Account / Data Deletion Request Form */}
+      {/* Data Deletion Request Form */}
       <section className="space-y-4">
         <div className="space-y-1">
           <h2 className="font-display text-lg font-semibold text-[#F8FAFC]">
             Submit a Data Deletion or Export Request
           </h2>
           <p className="text-sm text-[#94A3B8]">
-            Verified requests are logged and processed within 7 business days. You may also contact{' '}
-            <span className="font-mono text-[#22D3EE]">{OWNER_EMAIL}</span> directly.
+            {siteContent.flagshipName} has no user accounts. Use this form to delete or export
+            support or data request records held in Google Cloud Firestore. Before we action a
+            request, we verify that you control the submitted email address. Verified data deletion
+            is completed within 7 business days ({siteContent.operatingHours}). You may also email{' '}
+            <span className="font-mono text-[#22D3EE]">{OWNER_EMAIL}</span>.
           </p>
         </div>
 
@@ -245,7 +251,7 @@ export function DataGovernanceView() {
                 <span className="text-[#F8FAFC] font-medium">{submittedRequest.appName}</span>
               </div>
               <div>
-                <span className="text-[#64748B]">Account Email: </span>
+                <span className="text-[#64748B]">Contact Email: </span>
                 <span className="text-[#22D3EE] font-mono">{submittedRequest.email}</span>
               </div>
               {submittedRequest.details && (
@@ -358,7 +364,7 @@ export function DataGovernanceView() {
             </div>
 
             <label className="block text-xs font-medium text-[#CBD5E1] space-y-1.5">
-              <span>Account or Contact Email</span>
+              <span>Contact Email</span>
               <input
                 type="email"
                 required
@@ -377,7 +383,7 @@ export function DataGovernanceView() {
                 maxLength={TICKET_LIMITS.details}
                 value={details}
                 onChange={(e) => setDetails(e.target.value)}
-                placeholder="Device platform (Android/iOS) or support ticket reference…"
+                placeholder="Device platform (Android/Web) or support ticket reference…"
                 className="w-full bg-[#090D16] border border-[#1E293B] focus:border-[#6366F1] rounded-md px-3 py-2 text-sm text-[#F8FAFC] placeholder:text-[#475569] focus:outline-none resize-y"
               />
             </label>

@@ -1,4 +1,10 @@
 import { initializeApp } from 'firebase/app';
+import {
+  getToken,
+  initializeAppCheck,
+  ReCaptchaV3Provider,
+  type AppCheck,
+} from 'firebase/app-check';
 import { GoogleAuthProvider, getAuth } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
@@ -10,6 +16,36 @@ export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+const envRecaptchaKey =
+  typeof import.meta !== 'undefined' && import.meta.env?.VITE_RECAPTCHA_SITE_KEY
+    ? String(import.meta.env.VITE_RECAPTCHA_SITE_KEY).trim()
+    : '';
+const configRecaptchaKey =
+  typeof firebaseConfig.recaptchaSiteKey === 'string'
+    ? firebaseConfig.recaptchaSiteKey.trim()
+    : '';
+export const APP_CHECK_RECAPTCHA_SITE_KEY = envRecaptchaKey || configRecaptchaKey;
+export const IS_APP_CHECK_CONFIGURED = APP_CHECK_RECAPTCHA_SITE_KEY.length > 0;
+
+let appCheckInstance: AppCheck | null = null;
+if (IS_APP_CHECK_CONFIGURED && typeof window !== 'undefined') {
+  try {
+    appCheckInstance = initializeAppCheck(app, {
+      provider: new ReCaptchaV3Provider(APP_CHECK_RECAPTCHA_SITE_KEY),
+      isTokenAutoRefreshEnabled: true,
+    });
+  } catch (error) {
+    console.error('Firebase App Check initialization error:', error);
+  }
+}
+
+export async function verifyAppCheckForPublicForm(): Promise<void> {
+  if (!appCheckInstance) {
+    return;
+  }
+  await getToken(appCheckInstance, false);
+}
 
 export enum OperationType {
   CREATE = 'create',

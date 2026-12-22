@@ -126,7 +126,7 @@ service cloud.firestore {
           'updatedAt'
         ])
         && data.ticketId is string && data.ticketId.size() > 0 && data.ticketId.size() <= 40
-        && data.platform is string && data.platform in ['Android (Google Play)', 'iOS (Apple App Store)']
+        && data.platform is string && data.platform in ['Android (Google Play)', 'Web', 'iOS (Apple App Store)']
         && data.topic is string && data.topic.size() > 0 && data.topic.size() <= 80
         && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
         && data.message is string && data.message.size() > 0 && data.message.size() <= 2000
@@ -219,6 +219,7 @@ service cloud.firestore {
       allow create: if isValidId(ticketId)
         && isValidSupportTicket(incoming())
         && incoming().ticketId == ticketId
+        && incoming().platform in ['Android (Google Play)', 'Web']
         && incoming().status == 'open'
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;

@@ -30,6 +30,7 @@ import {
   googleProvider,
   handleFirestoreError,
   OperationType,
+  verifyAppCheckForPublicForm,
 } from '../lib/firebase';
 import {
   DEFAULT_OWNER_CONFIG,
@@ -212,28 +213,63 @@ export function PortalProvider({ children }: { children: ReactNode }) {
         }
         const data = snapshot.data() as Partial<SiteContent>;
         const resolvedHours =
-          !data.operatingHours || data.operatingHours === 'Monday – Friday · 09:00 – 18:00 PST'
+          !data.operatingHours ||
+          data.operatingHours.includes('PST')
             ? DEFAULT_SITE_CONTENT.operatingHours
             : data.operatingHours;
         const resolvedSla =
-          !data.supportSla || data.supportSla === 'Response within 2 business days'
+          !data.supportSla ||
+          data.supportSla === 'Response within 2 business days' ||
+          data.supportSla === 'Response within 3 business days (not inclusive of Weekends & public holidays)'
             ? DEFAULT_SITE_CONTENT.supportSla
             : data.supportSla;
         const resolvedFlagshipName =
           !data.flagshipName || data.flagshipName === 'RiskRadar Global'
             ? DEFAULT_SITE_CONTENT.flagshipName
             : data.flagshipName;
+        const resolvedHeroPrefix =
+          !data.heroPrefix || data.heroPrefix.includes('Engineering Intelligence for mobile & web')
+            ? DEFAULT_SITE_CONTENT.heroPrefix
+            : data.heroPrefix;
+        const resolvedHeroDescription =
+          !data.heroDescription ||
+          data.heroDescription.includes('AI-first') ||
+          data.heroDescription.includes('Android and iOS')
+            ? DEFAULT_SITE_CONTENT.heroDescription
+            : data.heroDescription;
+        const resolvedFlagshipPlatforms =
+          !data.flagshipPlatforms || data.flagshipPlatforms.includes('iOS')
+            ? DEFAULT_SITE_CONTENT.flagshipPlatforms
+            : data.flagshipPlatforms;
+        const resolvedFlagshipSummary =
+          !data.flagshipSummary ||
+          data.flagshipSummary.includes('encrypted AI summaries') ||
+          data.flagshipSummary.includes('local-first device storage')
+            ? DEFAULT_SITE_CONTENT.flagshipSummary
+            : data.flagshipSummary;
+        const resolvedEffectiveDate =
+          !data.effectiveDate || data.effectiveDate === 'November 16, 2026'
+            ? DEFAULT_SITE_CONTENT.effectiveDate
+            : data.effectiveDate;
+        const rawFaqs = Array.isArray(data.faqs) ? (data.faqs as FaqItem[]) : null;
+        const hasLegacyFaqs =
+          !rawFaqs ||
+          rawFaqs.some(
+            (f) =>
+              /AI-assisted|subscription|refund|Apple|iOS/i.test(f.question) ||
+              /AI workflows|Apple In-App|Billing/i.test(f.answer),
+          );
         setSiteContent({
-          heroPrefix: data.heroPrefix ?? DEFAULT_SITE_CONTENT.heroPrefix,
+          heroPrefix: resolvedHeroPrefix,
           heroHighlight: data.heroHighlight ?? DEFAULT_SITE_CONTENT.heroHighlight,
-          heroDescription: data.heroDescription ?? DEFAULT_SITE_CONTENT.heroDescription,
+          heroDescription: resolvedHeroDescription,
           flagshipName: resolvedFlagshipName,
-          flagshipPlatforms: data.flagshipPlatforms ?? DEFAULT_SITE_CONTENT.flagshipPlatforms,
-          flagshipSummary: data.flagshipSummary ?? DEFAULT_SITE_CONTENT.flagshipSummary,
-          effectiveDate: data.effectiveDate ?? DEFAULT_SITE_CONTENT.effectiveDate,
+          flagshipPlatforms: resolvedFlagshipPlatforms,
+          flagshipSummary: resolvedFlagshipSummary,
+          effectiveDate: resolvedEffectiveDate,
           operatingHours: resolvedHours,
           supportSla: resolvedSla,
-          faqs: Array.isArray(data.faqs) ? (data.faqs as FaqItem[]) : DEFAULT_SITE_CONTENT.faqs,
+          faqs: hasLegacyFaqs ? DEFAULT_SITE_CONTENT.faqs : rawFaqs,
         });
       },
       (error) => {
@@ -449,6 +485,7 @@ export function PortalProvider({ children }: { children: ReactNode }) {
       };
       const path = `supportTickets/${ticketId}`;
       try {
+        await verifyAppCheckForPublicForm();
         await setDoc(doc(db, 'supportTickets', ticketId), {
           ...payload,
           createdAt: serverTimestamp(),
@@ -516,6 +553,7 @@ export function PortalProvider({ children }: { children: ReactNode }) {
       };
       const path = `dataRequests/${requestId}`;
       try {
+        await verifyAppCheckForPublicForm();
         await setDoc(doc(db, 'dataRequests', requestId), {
           ...payload,
           createdAt: serverTimestamp(),

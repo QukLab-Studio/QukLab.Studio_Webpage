@@ -1,40 +1,42 @@
 import { useState } from 'react';
-import { ArrowRight, Check, Copy, ExternalLink, Lock, Smartphone } from 'lucide-react';
+import { ArrowRight, Check, Copy, ExternalLink, Globe, Lock } from 'lucide-react';
+import heroWorkbenchImg from '../../assets/images/hero_quklab_studio_1794816971000.jpg';
 import { usePortal } from '../../context/PortalContext';
+import { GEOVIGIL_WEB_URL } from '../../lib/siteContent';
 import { BrandLogo } from './BrandLogo';
 
 const STUDIO_PILLARS = [
   {
     index: '01',
-    title: 'Local-First Mobile Utilities',
+    title: 'Free, Practical & Ad-Free',
     span: 'md:col-span-2',
     summary:
-      'Applications built to execute core workflows directly on your device—preserving speed, offline reliability, and user privacy without unnecessary cloud dependencies.',
-    detail: 'Zero third-party ad SDKs · Instant offline state',
+      'GeoVigil is completely free on Web and Android with zero ads, zero paid tiers, zero in-app payments, and zero user accounts. Display settings and disclaimer acknowledgment stay locally in browser storage.',
+    detail: 'No ads · No accounts · Local preference storage',
   },
   {
     index: '02',
-    title: 'Android & iOS Native Precision',
+    title: 'Web & Android Focused',
     span: 'md:col-span-1',
     summary:
-      'Engineered for Google Play and Apple App Store interface standards with crisp typography and accessible touch ergonomics.',
-    detail: 'Android 14+ · iOS 17+',
+      'Built for modern web browsers and Android devices with crisp typography, responsive map layouts, and accessible controls.',
+    detail: 'Web & Android platform support',
   },
   {
     index: '03',
-    title: 'On-Demand AI Workflows',
+    title: 'Transparent Third-Party Data Flows',
     span: 'md:col-span-1',
     summary:
-      'AI synthesis runs strictly when explicitly triggered by the user, transmitted over encrypted TLS with zero cross-app ad profiling.',
-    detail: 'User-initiated · Encrypted transit',
+      'Coordinates and place searches route via our Netlify server to Open-Meteo; map tiles load from OpenFreeMap and OpenStreetMap; hazard and headline feeds come from USGS, GDACS, NASA EONET, NOAA, and UN News.',
+    detail: 'Named providers · Clear source attribution',
   },
   {
     index: '04',
-    title: 'Store-Verified Data Governance',
+    title: 'Clear Privacy & Support Governance',
     span: 'md:col-span-2',
     summary:
-      'Every QukLab.Studio release ships with clear Google Play Data Safety disclosures, Apple App Privacy labeling, and self-service account & data deletion workflows.',
-    detail: '7-day verified deletion SLA · Verified compliance routes',
+      'Public privacy policy, terms of service, data deletion requests, and direct support managed from Singapore—with replies within 3 business days and verified data deletion completed within 7 business days.',
+    detail: 'Up to 180 days post-resolution · 7-day verified deletion',
   },
 ];
 
@@ -43,18 +45,20 @@ export function PortalOverview() {
   const [heroImgError, setHeroImgError] = useState(false);
   const [copiedBundle, setCopiedBundle] = useState(false);
 
-  const handleCopyStoreUrls = async () => {
-    const base = `${window.location.origin}${window.location.pathname}`;
+  const handleCopyConsoleUrls = async () => {
+    const origin = window.location.origin;
     const lines = [
-      `Privacy Policy: ${base}#privacy-policy`,
-      `Data Deletion: ${base}#data-deletion`,
-      `Terms of Service: ${base}#terms`,
-      `App Support: ${base}#support`,
+      `Privacy Policy (Static): ${origin}/privacy-policy.html`,
+      `Terms of Service (Static): ${origin}/terms.html`,
+      `Data Deletion (Static): ${origin}/data-deletion.html`,
+      `App Support (Static): ${origin}/support.html`,
+      `Interactive Data Deletion Form: ${origin}/#data-deletion`,
+      `Interactive Support Form: ${origin}/#support`,
     ].join('\n');
     try {
       await navigator.clipboard.writeText(lines);
       setCopiedBundle(true);
-      notify('success', 'Copied Store Console submission URLs.');
+      notify('success', 'Copied Google Play & public compliance URLs.');
       setTimeout(() => setCopiedBundle(false), 1800);
     } catch {
       notify('error', 'Clipboard access is unavailable.');
@@ -67,7 +71,7 @@ export function PortalOverview() {
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch pb-12 border-b border-[#1E293B]">
         <div className="lg:col-span-6 flex flex-col justify-center space-y-5">
           <div className="text-xs font-medium text-[#22D3EE]">
-            Independent AI-First Mobile Software Studio · Android &amp; iOS
+            Independent Software Studio · Republic of Singapore · Web &amp; Android
           </div>
 
           <h1 className="font-display text-[clamp(2.15rem,3.6vw,3.25rem)] font-bold leading-[1.12] tracking-tight text-[#F8FAFC] [text-wrap:balance]">
@@ -107,21 +111,20 @@ export function PortalOverview() {
           <div className="w-full rounded-xl border border-[#1E293B] bg-[#0F172A] overflow-hidden relative min-h-[280px] flex items-center justify-center">
             {!heroImgError ? (
               <img
-                src="/src/assets/images/hero_quklab_studio_1794816971000.jpg"
-                alt="QukLab.Studio Android and iOS mobile utility workbench"
-                referrerPolicy="no-referrer"
+                src={heroWorkbenchImg}
+                alt="QukLab.Studio software workbench for GeoVigil on web and Android"
                 onError={() => setHeroImgError(true)}
                 className="w-full h-full object-cover"
               />
             ) : (
               <div className="p-8 text-center space-y-3">
-                <Smartphone className="w-10 h-10 text-[#22D3EE] mx-auto" aria-hidden="true" />
+                <Globe className="w-10 h-10 text-[#22D3EE] mx-auto" aria-hidden="true" />
                 <BrandLogo className="h-10 w-auto mx-auto" />
                 <div className="font-display text-sm font-medium text-[#CBD5E1]">
-                  Mobile Engineering
+                  Web &amp; Android Engineering
                 </div>
                 <p className="text-xs text-[#94A3B8]">
-                  Android &amp; iOS utility applications · Verified store compliance
+                  Free global weather, air quality &amp; hazard reference tools · Developer: CLaw
                 </p>
               </div>
             )}
@@ -129,7 +132,7 @@ export function PortalOverview() {
         </div>
       </section>
 
-      {/* Owner-Only Store Console Shortcuts (Hidden completely from public visitors) */}
+      {/* Owner-Only Console Shortcuts (Hidden completely from public visitors) */}
       {isAuthorizedOwner && (
         <section className="rounded-lg border border-[#6366F1]/40 bg-[#0F172A] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
@@ -138,14 +141,14 @@ export function PortalOverview() {
               <span>Owner Mode Active · quklab.studio@gmail.com</span>
             </div>
             <p className="text-xs text-[#94A3B8]">
-              Store Console shortcuts, static HTML exports, and live content editing are unlocked
-              for your verified owner session.
+              Compliance URLs, static HTML documents, and live content editing are unlocked for
+              your owner session.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <button
               type="button"
-              onClick={handleCopyStoreUrls}
+              onClick={handleCopyConsoleUrls}
               className="px-3.5 py-2 text-xs font-medium text-[#F8FAFC] bg-[#090D16] border border-[#1E293B] hover:border-[#334155] rounded-md inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
               {copiedBundle ? (
@@ -156,7 +159,7 @@ export function PortalOverview() {
               ) : (
                 <>
                   <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Copy Store Console Submission URLs</span>
+                  <span>Copy Compliance URLs</span>
                 </>
               )}
             </button>
@@ -182,7 +185,7 @@ export function PortalOverview() {
                 {siteContent.flagshipName}
               </h2>
               <p className="text-xs font-medium text-[#CBD5E1]">
-                Global Travel &amp; Hazard Intelligence
+                Global Weather, Air Quality &amp; Hazard Reference Map
               </p>
             </div>
             <p className="text-sm text-[#94A3B8] leading-relaxed">{siteContent.flagshipSummary}</p>
@@ -192,7 +195,7 @@ export function PortalOverview() {
               href="#privacy-policy"
               className="px-4 py-2 text-xs font-medium text-[#F8FAFC] bg-[#090D16] border border-[#1E293B] hover:border-[#334155] rounded-md whitespace-nowrap"
             >
-              App Privacy Disclosures
+              Privacy Disclosures
             </a>
             <a
               href="#support"
@@ -203,12 +206,12 @@ export function PortalOverview() {
           </div>
           <div>
             <a
-              href="https://geovigil.netlify.app/"
+              href={GEOVIGIL_WEB_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 text-xs font-mono text-[#22D3EE] hover:underline break-all"
             >
-              <span>https://geovigil.netlify.app/</span>
+              <span>{GEOVIGIL_WEB_URL}</span>
               <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             </a>
           </div>
@@ -218,7 +221,7 @@ export function PortalOverview() {
           <figure className="rounded-lg border border-[#1E293B] bg-[#090D16] overflow-hidden">
             <img
               src="/assets/aistudio/image_315f5bf1.png"
-              alt="GeoVigil 2D global map and hazard telemetry view"
+              alt="GeoVigil 2D global map and hazard reference view"
               className="w-full aspect-[772/1029] object-contain block"
             />
             <figcaption className="px-2.5 py-1.5 border-t border-[#1E293B] text-[11px] font-mono text-[#94A3B8] text-center">
@@ -245,7 +248,7 @@ export function PortalOverview() {
             Studio Engineering Standards
           </h2>
           <span className="text-xs text-[#64748B]">
-            How QukLab.Studio builds and ships AI-first mobile utilities
+            How QukLab.Studio builds and maintains free Web &amp; Android tools
           </span>
         </div>
 
@@ -269,7 +272,7 @@ export function PortalOverview() {
         </div>
       </section>
 
-      {/* Public Compliance Documentation Hub (Clean — zero developer URL tables) */}
+      {/* Public Compliance Documentation Hub */}
       <section className="space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
           <h2 className="font-display text-xl font-semibold text-[#F8FAFC]">
@@ -290,8 +293,8 @@ export function PortalOverview() {
                 Privacy Policy
               </h3>
               <p className="text-sm text-[#94A3B8] leading-relaxed">
-                Full disclosure of local-first storage, encrypted AI request handling, zero data
-                brokerage, and user rights across Android and iOS.
+                Full disclosure of GeoVigil&apos;s data flows, local browser storage, Google Cloud
+                Firestore retention, and user rights for Web and Android.
               </p>
             </div>
             <span className="text-xs font-semibold text-[#22D3EE] flex items-center gap-1">
@@ -309,8 +312,8 @@ export function PortalOverview() {
                 User Data Governance &amp; Deletion
               </h3>
               <p className="text-sm text-[#94A3B8] leading-relaxed">
-                Retention schedules, data portability exports, and self-service account &amp; data
-                deletion requests.
+                Retention schedules, local storage clearing steps, data portability exports, and
+                verified deletion requests.
               </p>
             </div>
             <span className="text-xs font-semibold text-[#22D3EE] flex items-center gap-1">
@@ -325,11 +328,11 @@ export function PortalOverview() {
           >
             <div className="space-y-2">
               <h3 className="font-display text-base font-semibold text-[#F8FAFC] group-hover:text-[#22D3EE] transition-colors">
-                Terms of Service &amp; EULA
+                Terms of Service
               </h3>
               <p className="text-sm text-[#94A3B8] leading-relaxed">
-                Application license terms, acceptable use guidelines, AI output disclaimers, and
-                platform subscription billing rules.
+                Free reference tool disclaimer, limitation of liability, QukLab.Studio reserved
+                brand rights, and third-party provider licences.
               </p>
             </div>
             <span className="text-xs font-semibold text-[#22D3EE] flex items-center gap-1">
@@ -347,8 +350,8 @@ export function PortalOverview() {
                 Dedicated Application Support
               </h3>
               <p className="text-sm text-[#94A3B8] leading-relaxed">
-                Submit bug reports, billing inquiries, or accessibility feedback directly to our
-                engineering team at quklab.studio@gmail.com.
+                Submit GeoVigil bug reports, accessibility feedback, or privacy inquiries directly
+                to our team at quklab.studio@gmail.com.
               </p>
             </div>
             <span className="text-xs font-semibold text-[#22D3EE] flex items-center gap-1">

@@ -115,25 +115,33 @@ export function SupportView() {
             <span>Back to Overview</span>
           </a>
 
-          {isAuthorizedOwner && (
-            <button
-              type="button"
-              onClick={handleCopyDirectUrl}
-              className="px-3 py-1.5 text-xs font-medium text-[#F8FAFC] bg-[#0F172A] border border-[#1E293B] hover:border-[#334155] rounded-md inline-flex items-center gap-1.5 cursor-pointer"
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href="/support.html"
+              className="px-3 py-1.5 text-xs font-medium text-[#CBD5E1] bg-[#0F172A] border border-[#1E293B] hover:border-[#334155] rounded-md"
             >
-              {copiedUrl ? (
-                <>
-                  <Check className="w-3.5 h-3.5 text-[#22C55E]" aria-hidden="true" />
-                  <span className="text-[#22C55E]">Copied URL</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Copy Direct URL</span>
-                </>
-              )}
-            </button>
-          )}
+              Standalone HTML
+            </a>
+            {isAuthorizedOwner && (
+              <button
+                type="button"
+                onClick={handleCopyDirectUrl}
+                className="px-3 py-1.5 text-xs font-medium text-[#F8FAFC] bg-[#0F172A] border border-[#1E293B] hover:border-[#334155] rounded-md inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                {copiedUrl ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-[#22C55E]" aria-hidden="true" />
+                    <span className="text-[#22C55E]">Copied URL</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Copy Direct URL</span>
+                  </>
+                )}
+              </button>
+            )}
+          </div>
         </div>
 
         <h1 className="font-display text-3xl font-bold tracking-tight text-[#F8FAFC]">
@@ -297,7 +305,7 @@ export function SupportView() {
                     className="w-full bg-[#090D16] border border-[#1E293B] focus:border-[#6366F1] rounded-md px-3 py-2 text-sm text-[#F8FAFC] focus:outline-none"
                   >
                     <option value="Android (Google Play)">Android (Google Play)</option>
-                    <option value="iOS (Apple App Store)">iOS (Apple App Store)</option>
+                    <option value="Web">Web</option>
                   </select>
                 </label>
 
@@ -309,10 +317,9 @@ export function SupportView() {
                     className="w-full bg-[#090D16] border border-[#1E293B] focus:border-[#6366F1] rounded-md px-3 py-2 text-sm text-[#F8FAFC] focus:outline-none"
                   >
                     <option value="Bug Report">Bug Report</option>
-                    <option value="Subscription & Billing">Subscription &amp; Billing</option>
                     <option value="Privacy & Data Inquiry">Privacy &amp; Data Inquiry</option>
                     <option value="Accessibility Feedback">Accessibility Feedback</option>
-                    <option value="App Store / Play Review">App Store / Play Review</option>
+                    <option value="Google Play / Web Feedback">Google Play / Web Feedback</option>
                   </select>
                 </label>
               </div>
@@ -338,7 +345,7 @@ export function SupportView() {
                   maxLength={TICKET_LIMITS.message}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder={`e.g. ${siteContent.flagshipName}, OS version, and steps to reproduce…`}
+                  placeholder={`e.g. ${siteContent.flagshipName}, browser or Android version, and steps to reproduce…`}
                   className="w-full bg-[#090D16] border border-[#1E293B] focus:border-[#6366F1] rounded-md px-3 py-2 text-sm text-[#F8FAFC] placeholder:text-[#475569] focus:outline-none resize-y"
                 />
               </label>

@@ -121,7 +121,7 @@ export function ContactUsView() {
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#64748B] font-mono tabular-nums leading-relaxed">
           <BrandLogo className="h-8 sm:h-9 w-auto" />
           <span aria-hidden="true">·</span>
-          <span>Partnerships, Licensing &amp; General Inquiries</span>
+          <span>Partnerships, Collaborations &amp; General Inquiries</span>
           <span aria-hidden="true">·</span>
           <span>{siteContent.operatingHours}</span>
           <span aria-hidden="true">·</span>
@@ -266,9 +266,9 @@ export function ContactUsView() {
                   Send a General or Business Inquiry
                 </h2>
                 <p className="text-xs text-[#94A3B8]">
-                  Reach the QukLab.Studio team regarding partnerships, enterprise deployments, custom
-                  AI builds, or media requests. Inquiries are composed privately in your browser for
-                  direct email delivery and are never stored in our database.
+                  Reach the QukLab.Studio team regarding partnerships, product feedback, or media
+                  inquiries. Inquiries are composed privately in your browser for direct email
+                  delivery and are never stored in our database.
                 </p>
               </div>
 
@@ -428,12 +428,12 @@ export function ContactUsView() {
 
           <div className="rounded-lg border border-[#1E293B] bg-[#0F172A] p-5 space-y-2.5">
             <h3 className="font-display text-sm font-semibold text-[#F8FAFC]">
-              Need Mobile App Technical Support?
+              Need Application Support?
             </h3>
             <p className="text-xs text-[#94A3B8] leading-relaxed">
-              For {siteContent.flagshipName} bug reports, Google Play or Apple billing issues, or
-              account data deletion, please use our dedicated helpdesk so your ticket routes with
-              platform diagnostics.
+              For {siteContent.flagshipName} bug reports, Web or Android issues, or data deletion
+              requests, please use our dedicated helpdesk so your ticket routes with platform
+              details.
             </p>
             <a
               href="#support"

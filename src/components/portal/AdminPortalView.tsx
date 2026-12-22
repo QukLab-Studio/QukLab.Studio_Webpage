@@ -19,7 +19,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { usePortal } from '../../context/PortalContext';
-import { FIREBASE_PROJECT_ID } from '../../lib/firebase';
+import { FIREBASE_PROJECT_ID, IS_APP_CHECK_CONFIGURED } from '../../lib/firebase';
 import { BrandLogo } from './BrandLogo';
 import {
   FIELD_LIMITS,
@@ -38,30 +38,35 @@ type AdminTab = 'console' | 'editor' | 'tickets';
 const STATIC_DOC_OPTIONS: Array<{ key: StaticDocKey; label: string; filename: string }> = [
   { key: 'privacy', label: 'Privacy Policy', filename: 'privacy-policy.html' },
   { key: 'data-deletion', label: 'Data Deletion', filename: 'data-deletion.html' },
-  { key: 'terms', label: 'Terms & EULA', filename: 'terms.html' },
+  { key: 'terms', label: 'Terms of Service', filename: 'terms.html' },
   { key: 'support', label: 'App Support', filename: 'support.html' },
 ];
 
 const ROUTE_LIST = [
   {
-    label: 'Google Play Privacy Policy URL',
-    hash: '#privacy-policy',
-    storeTarget: 'Play Console · App content · Privacy policy',
+    label: 'Static Privacy Policy URL',
+    path: '/privacy-policy.html',
+    storeTarget: 'Play Console · App content · Privacy policy & GeoVigil link',
   },
   {
-    label: 'Google Play Data Deletion URL',
-    hash: '#data-deletion',
-    storeTarget: 'Play Console · Data safety · Delete account URL',
+    label: 'Static Terms of Service URL',
+    path: '/terms.html',
+    storeTarget: 'GeoVigil Terms & Public Portal Legal Document',
   },
   {
-    label: 'Apple App Store Support URL',
-    hash: '#support',
-    storeTarget: 'App Store Connect · App Information · Support URL',
+    label: 'Static Data Deletion URL',
+    path: '/data-deletion.html',
+    storeTarget: 'Play Console · Data safety · Delete data URL',
   },
   {
-    label: 'Terms of Service & EULA URL',
-    hash: '#terms',
-    storeTarget: 'App Store Connect & Play Store · Custom EULA',
+    label: 'Interactive Data Deletion & Export Form',
+    path: '/#data-deletion',
+    storeTarget: 'Interactive self-service Firestore deletion/export queue',
+  },
+  {
+    label: 'Interactive Support Ticket Desk',
+    path: '/#support',
+    storeTarget: 'Play Console · Store listing · Support URL (Web & Android)',
   },
 ];
 
@@ -112,8 +117,7 @@ export function AdminPortalView() {
     [selectedDocKey, draftContent],
   );
 
-  const baseUrl =
-    typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : '';
+  const originUrl = typeof window !== 'undefined' ? window.location.origin : '';
 
   const copyText = async (text: string, key: string, toastText: string) => {
     try {
@@ -127,8 +131,8 @@ export function AdminPortalView() {
   };
 
   const handleCopyAllUrls = async () => {
-    const bundle = ROUTE_LIST.map((r) => `${r.label}: ${baseUrl}${r.hash}`).join('\n');
-    await copyText(bundle, 'all', 'Copied all Store Console hash URLs.');
+    const bundle = ROUTE_LIST.map((r) => `${r.label}: ${originUrl}${r.path}`).join('\n');
+    await copyText(bundle, 'all', 'Copied all Console compliance URLs.');
   };
 
   const handleCopyStaticHtml = async () => {
@@ -188,7 +192,7 @@ export function AdminPortalView() {
         ...prev.faqs,
         {
           question: 'New support question',
-          answer: 'Provide clear guidance for Google Play and Apple App Store users.',
+          answer: 'Provide clear guidance for GeoVigil Web and Android users.',
           actionRoute: '#support',
           actionLabel: 'Contact Support',
         },
@@ -503,11 +507,11 @@ export function AdminPortalView() {
 
             <div className="divide-y divide-[#1E293B] border border-[#1E293B] rounded-lg bg-[#090D16]">
               {ROUTE_LIST.map((item) => {
-                const fullUrl = `${baseUrl}${item.hash}`;
-                const copied = copiedRoute === item.hash;
+                const fullUrl = `${originUrl}${item.path}`;
+                const copied = copiedRoute === item.path;
                 return (
                   <div
-                    key={item.hash}
+                    key={item.path}
                     className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
                     <div className="space-y-1 min-w-0">
@@ -517,7 +521,7 @@ export function AdminPortalView() {
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <a
-                        href={item.hash}
+                        href={item.path}
                         className="px-3 py-1.5 text-xs font-medium text-[#CBD5E1] bg-[#0F172A] border border-[#1E293B] hover:border-[#334155] rounded-md inline-flex items-center gap-1"
                       >
                         <span>Open</span>
@@ -525,7 +529,7 @@ export function AdminPortalView() {
                       </a>
                       <button
                         type="button"
-                        onClick={() => copyText(fullUrl, item.hash, `Copied ${item.label}.`)}
+                        onClick={() => copyText(fullUrl, item.path, `Copied ${item.label}.`)}
                         className="px-3 py-1.5 text-xs font-medium text-[#F8FAFC] bg-[#0F172A] border border-[#1E293B] hover:border-[#334155] rounded-md cursor-pointer inline-flex items-center gap-1.5"
                       >
                         {copied ? (
@@ -554,12 +558,13 @@ export function AdminPortalView() {
                 <div className="flex items-center gap-2">
                   <Code2 className="w-4 h-4 text-[#22D3EE]" aria-hidden="true" />
                   <h2 className="font-display text-lg font-semibold text-[#F8FAFC]">
-                    Static HTML Compliance Exports (Owner-Only)
+                    Static HTML Compliance Exports
                   </h2>
                 </div>
                 <p className="text-xs text-[#94A3B8]">
-                  Public static HTML routes are disabled. Generate, inspect, copy, or download
-                  standalone HTML documents synced with your live studio content.
+                  Public standalone pages are served at /privacy-policy.html, /terms.html,
+                  /data-deletion.html, and /support.html. Inspect, copy, or download synchronized
+                  HTML exports below.
                 </p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
@@ -680,23 +685,18 @@ export function AdminPortalView() {
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="ios-bundle-id" className="block text-xs font-medium text-[#CBD5E1]">
-                  iOS Bundle ID
-                </label>
-                <input
-                  id="ios-bundle-id"
-                  type="text"
-                  maxLength={FIELD_LIMITS.iosBundleId}
-                  value={draftOwnerConfig.iosBundleId}
-                  onChange={(e) =>
-                    setDraftOwnerConfig((prev) => ({ ...prev, iosBundleId: e.target.value }))
-                  }
-                  className="w-full rounded-md border border-[#1E293B] bg-[#090D16] px-3 py-2 text-sm font-mono text-[#F8FAFC] focus:border-[#6366F1] focus:outline-none"
-                />
+                <div className="block text-xs font-medium text-[#CBD5E1]">
+                  Firebase App Check (Public Forms)
+                </div>
+                <div className="w-full rounded-md border border-[#1E293B] bg-[#090D16] px-3 py-2 text-xs font-mono text-[#94A3B8]">
+                  {IS_APP_CHECK_CONFIGURED
+                    ? 'Active (reCAPTCHA v3 key configured)'
+                    : 'Standby (set VITE_RECAPTCHA_SITE_KEY or recaptchaSiteKey)'}
+                </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label className="flex items-center gap-2.5 rounded-lg border border-[#1E293B] bg-[#090D16] p-3.5 text-xs text-[#CBD5E1] cursor-pointer">
                 <input
                   type="checkbox"
@@ -724,22 +724,7 @@ export function AdminPortalView() {
                   }
                   className="accent-[#6366F1] rounded"
                 />
-                <span>Play Data Deletion Verified</span>
-              </label>
-
-              <label className="flex items-center gap-2.5 rounded-lg border border-[#1E293B] bg-[#090D16] p-3.5 text-xs text-[#CBD5E1] cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={draftOwnerConfig.appleSupportChecked}
-                  onChange={(e) =>
-                    setDraftOwnerConfig((prev) => ({
-                      ...prev,
-                      appleSupportChecked: e.target.checked,
-                    }))
-                  }
-                  className="accent-[#6366F1] rounded"
-                />
-                <span>Apple Support URL Verified</span>
+                <span>Play Data Deletion Submitted</span>
               </label>
             </div>
 
@@ -1276,12 +1261,27 @@ export function AdminPortalView() {
                   Data Deletion &amp; Export Requests
                 </h2>
                 <p className="text-xs text-[#94A3B8]">
-                  Submitted from #data-deletion for Google Play Data Safety &amp; App Store 5.1.1(v).
+                  Submitted from #data-deletion. Retain records up to 180 days after resolution;
+                  complete verified deletion within 7 business days.
                 </p>
               </div>
               <span className="text-xs font-mono text-[#22D3EE] tabular-nums">
                 {dataRequests.length} total
               </span>
+            </div>
+
+            <div className="rounded-lg border border-[#F59E0B]/40 bg-[#F59E0B]/10 p-3.5 text-xs text-[#FDE68A] flex items-start gap-2.5">
+              <AlertTriangle className="w-4 h-4 shrink-0 text-[#F59E0B] mt-0.5" aria-hidden="true" />
+              <div className="space-y-0.5 leading-relaxed">
+                <div className="font-semibold text-[#FEF3C7]">
+                  Verify Email Ownership Before Actioning Any Deletion or Export
+                </div>
+                <p>
+                  Anyone can submit an email address through a public form. Always verify that the
+                  requester controls that email address (e.g., send a confirmation reply and await
+                  response from that inbox) before exporting or deleting data.
+                </p>
+              </div>
             </div>
 
             {dataRequests.length === 0 ? (
@@ -1344,13 +1344,18 @@ export function AdminPortalView() {
                           <span>Reply (Gmail)</span>
                         </a>
                         {req.status !== 'completed' ? (
-                          <button
-                            type="button"
-                            onClick={() => updateDataRequestStatus(req.requestId, 'completed')}
-                            className="px-2.5 py-1 text-[11px] font-medium text-[#22C55E] bg-[#0F172A] border border-[#1E293B] hover:border-[#334155] rounded cursor-pointer"
-                          >
-                            Mark Completed
-                          </button>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-[11px] text-[#F59E0B]">
+                              Verify requester owns {req.email} first
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => updateDataRequestStatus(req.requestId, 'completed')}
+                              className="px-2.5 py-1 text-[11px] font-medium text-[#22C55E] bg-[#0F172A] border border-[#1E293B] hover:border-[#334155] rounded cursor-pointer"
+                            >
+                              Mark Completed
+                            </button>
+                          </div>
                         ) : (
                           <button
                             type="button"
